@@ -161,7 +161,7 @@ const t=await r.text();return t?JSON.parse(t):null}
 async function sbLoad(){if(!SB)return false;
 try{const [prods,ords,revs,sets]=await Promise.all([
 sbFetch('/rest/v1/products?select=id,data&order=id'),
-sbFetch('/rest/v1/orders?select=id,data&order=id'),
+(sbToken?sbFetch('/rest/v1/orders?select=id,data&order=id'):Promise.resolve([])),
 sbFetch('/rest/v1/reviews?select=id,data&order=id'),
 sbFetch('/rest/v1/settings?select=id,data&id=eq.1')]);
 if(sets&&sets[0]&&sets[0].data)Object.assign(S,sets[0].data);
@@ -206,11 +206,11 @@ function logoutOwner(){ownerLogged=false;sbToken='';try{sessionStorage.removeIte
 view='etalase';closeModal();render();toast('Sudah keluar. Menu admin terkunci lagi.')}
 function openOwnerLogin(target){if(!OWNER_MODE)return;pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
 if(ownerLogged){go(pendingView);return}
-if(SB){openModal(`<h2>🔒 Login Owner</h2><p class="sub">Login owner global ${esc(S.toko.nama)} — email & password yang sama berlaku di semua HP/komputer. Pertama kali? Klik Buat Akun Owner.</p>
+if(SB){openModal(`<h2>🔒 Login Owner</h2><p class="sub">Login owner global ${esc(S.toko.nama)} — email & password yang sama berlaku di semua HP/komputer. Pendaftaran publik dimatikan demi keamanan; akun owner dibuat oleh admin di Supabase.</p>
 <form onsubmit="submitSbLogin(event)"><div class="field"><label>Email owner</label><input id="ownerEmail" type="email" autocomplete="email" required placeholder="email@toko.com"></div>
 <div class="field"><label>Password owner</label><input id="ownerPw" type="password" autocomplete="current-password" required placeholder="Password owner"></div>
 <div class="form-error" id="ownerError"></div>
-<div class="modal-actions"><button type="button" class="btn ghost" onclick="submitSbSignup()">Buat Akun Owner</button>
+<div class="modal-actions">
 <button type="submit" class="btn">Masuk</button></div></form>`);
 setTimeout(()=>$('ownerEmail')?.focus(),50);return}
 const rec=ownerRecord();
@@ -239,7 +239,7 @@ return d}catch(e){$('ownerError').textContent='Tidak bisa konek ke database. Cek
 async function submitSbLogin(e){e.preventDefault();const d=await sbAuth('token?grant_type=password');if(!d)return;
 sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
 setOwnerSession();await sbLoad();closeModal();toast('Login owner berhasil — data database dimuat.');go(pendingView)}
-async function submitSbSignup(){const d=await sbAuth('signup');if(!d)return;
+async function submitSbSignup(){toast('Pendaftaran publik dimatikan demi keamanan');return;const d=await sbAuth('signup');if(!d)return;
 if(d.access_token){sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
 setOwnerSession();sbSync();closeModal();toast('Akun owner dibuat. Selamat datang, Owner!');go(pendingView)}
 else $('ownerError').textContent='Akun dibuat. Cek email untuk konfirmasi, lalu Login Owner.'}
