@@ -152,7 +152,42 @@ const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
 const rpShort=n=>{n=Number(n||0);if(n>=1e9)return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:1})+' M';if(n>=1e6)return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';if(n>=1e3)return 'Rp'+Math.round(n/1e3)+' rb';return rp(n)};
 const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' gr';
 const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
-const save=()=>{try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}};
+const SB=(window.SEMARSAKTI_SUPABASE&&window.SEMARSAKTI_SUPABASE.url)?window.SEMARSAKTI_SUPABASE:null;
+let sbToken='';try{sbToken=sessionStorage.getItem('semarsakti_sb_token')||''}catch(e){}
+async function sbFetch(path,opts={}){if(!SB)throw new Error('no-supabase');
+const r=await fetch(SB.url.replace(/\/$/,'')+path,{...opts,headers:{apikey:SB.anonKey,Authorization:'Bearer '+(sbToken||SB.anonKey),'Content-Type':'application/json',...(opts.headers||{})}});
+if(!r.ok)throw new Error('Supabase '+r.status+' '+(await r.text()).slice(0,200));
+const t=await r.text();return t?JSON.parse(t):null}
+async function sbLoad(){if(!SB)return false;
+try{const [prods,ords,revs,sets]=await Promise.all([
+sbFetch('/rest/v1/products?select=id,data&order=id'),
+sbFetch('/rest/v1/orders?select=id,data&order=id'),
+sbFetch('/rest/v1/reviews?select=id,data&order=id'),
+sbFetch('/rest/v1/settings?select=id,data&id=eq.1')]);
+if(sets&&sets[0]&&sets[0].data)Object.assign(S,sets[0].data);
+S.products=(prods||[]).map(r=>r.data);S.orders=(ords||[]).map(r=>r.data);S.reviews=(revs||[]).map(r=>r.data);
+try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}
+return true}catch(e){console.warn('Supabase load gagal, pakai data lokal',e);return false}}
+let sbTimer=null;
+function sbSync(){if(!SB)return;clearTimeout(sbTimer);sbTimer=setTimeout(async()=>{
+try{
+const up=(table,rows)=>rows.length?sbFetch('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(rows)}):Promise.resolve();
+if(ownerLogged&&sbToken){
+await up('settings',[{id:1,data:{harga:S.harga,buyback:S.buyback,hargaDiatur:S.hargaDiatur,toko:S.toko,theme:S.theme,brand:S.brand}}]);
+await up('products',S.products.map(p=>({id:String(p.id),data:p})));
+await up('orders',S.orders.map(o=>({id:String(o.id),data:o})));
+await up('reviews',S.reviews.map(r=>({id:String(r.id),data:r})));
+const delMissing=async(table,ids)=>{const cur=await sbFetch('/rest/v1/'+table+'?select=id');
+const gone=(cur||[]).map(r=>r.id).filter(id=>!ids.includes(id));
+for(const id of gone)await sbFetch('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'})};
+await delMissing('products',S.products.map(p=>String(p.id)));
+await delMissing('reviews',S.reviews.map(r=>String(r.id)));
+}else{
+const ins=(table,rows)=>rows.length?sbFetch('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(rows)}):Promise.resolve();
+await ins('orders',S.orders.map(o=>({id:String(o.id),data:o})));
+await ins('reviews',S.reviews.map(r=>({id:String(r.id),data:r})));
+}}catch(e){console.warn('Supabase sync gagal',e)}},600)}
+const save=()=>{try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}sbSync()};
 const ADMIN_VIEWS=['dashboard','produk','pesanan','laporan','pelanggan','pengaturan'];
 const OWNER_MODE=new URLSearchParams(location.search).get('owner')==='1'||/(^|\/)owner(\.html)?$/.test(location.pathname);
 let ownerLogged=false,pendingView='dashboard';
@@ -167,10 +202,17 @@ return 'fallback:'+h1.toString(16)+h2.toString(16)}
 function setOwnerSession(){ownerLogged=true;try{sessionStorage.setItem('semarsakti_owner_session','1')}catch(e){}}
 function requireOwner(){if(!OWNER_MODE)return false;if(ownerLogged)return true;openOwnerLogin(view);return false}
 function ownerTopAction(){if(ownerLogged)logoutOwner();else openOwnerLogin('dashboard')}
-function logoutOwner(){ownerLogged=false;try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
+function logoutOwner(){ownerLogged=false;sbToken='';try{sessionStorage.removeItem('semarsakti_sb_token')}catch(e){}try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
 view='etalase';closeModal();render();toast('Sudah keluar. Menu admin terkunci lagi.')}
 function openOwnerLogin(target){if(!OWNER_MODE)return;pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
 if(ownerLogged){go(pendingView);return}
+if(SB){openModal(`<h2>🔒 Login Owner</h2><p class="sub">Login owner global ${esc(S.toko.nama)} — email & password yang sama berlaku di semua HP/komputer. Pertama kali? Klik Buat Akun Owner.</p>
+<form onsubmit="submitSbLogin(event)"><div class="field"><label>Email owner</label><input id="ownerEmail" type="email" autocomplete="email" required placeholder="email@toko.com"></div>
+<div class="field"><label>Password owner</label><input id="ownerPw" type="password" autocomplete="current-password" required placeholder="Password owner"></div>
+<div class="form-error" id="ownerError"></div>
+<div class="modal-actions"><button type="button" class="btn ghost" onclick="submitSbSignup()">Buat Akun Owner</button>
+<button type="submit" class="btn">Masuk</button></div></form>`);
+setTimeout(()=>$('ownerEmail')?.focus(),50);return}
 const rec=ownerRecord();
 if(!rec){openModal(`<h2>🔒 Buat Password Owner</h2><p class="sub">Password pertama untuk pemilik ${esc(S.toko.nama)}. Setelah dibuat, menu Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan hanya bisa dibuka dengan password ini. Etalase & ulasan tetap publik untuk pembeli.</p>
 <div class="lock-note">Buat sekarang di browser owner sebelum link disebar. Versi demo ini menyimpan password & data di browser ini saja (localStorage), belum database bersama — catat passwordnya, tidak ada reset dari server.</div>
@@ -188,6 +230,19 @@ else{openModal(`<h2>🔒 Login Owner</h2><p class="sub">Menu admin ${esc(S.toko.
 <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
 <button type="submit" class="btn">Masuk</button></div></form>`);
 setTimeout(()=>$('ownerPw')?.focus(),50)}}
+async function sbAuth(path){const email=$('ownerEmail').value.trim(),password=$('ownerPw').value;
+if(!email||password.length<6){$('ownerError').textContent='Isi email + password minimal 6 karakter.';return null}
+try{const r=await fetch(SB.url.replace(/\/$/,'')+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok){$('ownerError').textContent=d.msg||d.message||d.error_description||'Login gagal, cek email/password.';return null}
+return d}catch(e){$('ownerError').textContent='Tidak bisa konek ke database. Cek internet.';return null}}
+async function submitSbLogin(e){e.preventDefault();const d=await sbAuth('token?grant_type=password');if(!d)return;
+sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
+setOwnerSession();await sbLoad();closeModal();toast('Login owner berhasil — data database dimuat.');go(pendingView)}
+async function submitSbSignup(){const d=await sbAuth('signup');if(!d)return;
+if(d.access_token){sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
+setOwnerSession();sbSync();closeModal();toast('Akun owner dibuat. Selamat datang, Owner!');go(pendingView)}
+else $('ownerError').textContent='Akun dibuat. Cek email untuk konfirmasi, lalu Login Owner.'}
 async function submitCreateOwner(e){e.preventDefault();const a=$('ownerPw1').value,b=$('ownerPw2').value;
 if(a.length<6){$('ownerError').textContent='Password minimal 6 karakter.';return}
 if(a!==b){$('ownerError').textContent='Password ulangan tidak sama.';return}
@@ -537,7 +592,7 @@ if(Array.isArray(d.ulasan))S.reviews=d.ulasan.filter(x=>x&&x.name&&x.text).map(x
 save();render();toast(`Data toko dimuat: ${S.products.length} produk siap di katalog & etalase.`)}
 catch(e){toast('File data tidak valid, pilih file hasil Unduh Data Toko.')}};r.readAsText(f)}
 render();
-if(OWNER_MODE&&!ownerLogged)openOwnerLogin('dashboard');
+if(SB){sbLoad().then(ok=>{if(ok)render();if(OWNER_MODE&&!ownerLogged)openOwnerLogin('dashboard')})}else if(OWNER_MODE&&!ownerLogged)openOwnerLogin('dashboard');
 </script>
 </body>
 </html>
