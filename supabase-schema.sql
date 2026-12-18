@@ -26,13 +26,13 @@ drop policy if exists "public insert reviews" on public.reviews;
 create policy "public insert reviews" on public.reviews for insert to anon with check(true);
 -- Owner login (Supabase Auth, sign-up publik OFF): akses penuh semua tabel
 drop policy if exists "owner all products" on public.products;
-create policy "owner all products" on public.products for all to authenticated using(true) with check(true);
+create policy "owner all products" on public.products for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
 drop policy if exists "owner all orders" on public.orders;
-create policy "owner all orders" on public.orders for all to authenticated using(true) with check(true);
+create policy "owner all orders" on public.orders for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
 drop policy if exists "owner all reviews" on public.reviews;
-create policy "owner all reviews" on public.reviews for all to authenticated using(true) with check(true);
+create policy "owner all reviews" on public.reviews for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
 drop policy if exists "owner all settings" on public.settings;
-create policy "owner all settings" on public.settings for all to authenticated using(true) with check(true);
+create policy "owner all settings" on public.settings for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
 -- Least-privilege grants: cabut semua, beri hanya yang dibutuhkan
 revoke all on public.products, public.orders, public.reviews, public.settings from public, anon, authenticated;
 grant select on public.products, public.settings, public.reviews to anon;
