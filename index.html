@@ -95,6 +95,7 @@ td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.cl
 .stars{display:flex;gap:4px}.star-btn{background:none;border:0;font-size:30px;line-height:1;color:var(--line);padding:2px}
 .star-btn.on{color:var(--gold)}.stars-view{color:var(--gold);letter-spacing:2px}
 .review{padding:16px 0;border-bottom:1px solid var(--line)}.review:last-child{border-bottom:0}
+.lock-note{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:.86rem;line-height:1.55;margin-bottom:14px}.form-error{color:var(--red);font-weight:700;font-size:.88rem;min-height:20px;margin:4px 0 10px}
 .review-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.review p{margin:8px 0 0;line-height:1.6}
 @media(max-width:980px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.report-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.gold-grid{grid-template-columns:repeat(3,1fr)}.trust-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.app{grid-template-columns:1fr}main{padding:20px 14px 110px}
@@ -114,7 +115,8 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 <aside class="sidebar" id="sidebar"></aside>
 <main>
 <div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></div>
-<div class="top-actions"><button class="btn ghost" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
+<div class="top-actions"><button class="btn ghost" id="exportBtn" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
+<button class="btn" id="ownerBtn" onclick="ownerTopAction()">🔒 <span>Login Owner</span></button>
 <button class="icon-btn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
 <div class="avatar" id="avatar">S</div></div></div>
 <div id="views"></div>
@@ -135,7 +137,7 @@ try{S=JSON.parse(localStorage.getItem('semarsakti_v2'))}catch(e){}
 if(!S||!Array.isArray(S.products))S={harga:{'24K':2850000,'17K':2050000,'16K':1900000,'8K':1050000},buyback:2680000,hargaDiatur:false,
 toko:{nama:'Semar Sakti',tagline:'Toko Emas & Perhiasan',kota:'',jam:'',status:'',layanan:''},products:[],orders:[],reviews:[],theme:'',brand:''};
 if(!Array.isArray(S.reviews))S.reviews=[];if(!Array.isArray(S.orders))S.orders=[];
-let view='dashboard',range=7,period=7,cat='Semua',statusFilter='Semua',cart={},editId=null,photoData='',reviewStars=5;
+let view='etalase',range=7,period=7,cat='Semua',statusFilter='Semua',cart={},editId=null,photoData='',reviewStars=5;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
@@ -143,12 +145,64 @@ const rpShort=n=>{n=Number(n||0);if(n>=1e9)return 'Rp'+(n/1e9).toLocaleString('i
 const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' gr';
 const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
 const save=()=>{try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}};
+const ADMIN_VIEWS=['dashboard','produk','pesanan','laporan','pelanggan','pengaturan'];
+let ownerLogged=false,pendingView='dashboard';
+try{ownerLogged=sessionStorage.getItem('semarsakti_owner_session')==='1'}catch(e){}
+const ownerRecord=()=>{try{return JSON.parse(localStorage.getItem('semarsakti_owner_v1'))}catch(e){return null}};
+async function hashPw(pw,salt){const data=new TextEncoder().encode(salt+':'+pw);
+if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',data);
+return 'sha256:'+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+let h1=0x811c9dc5,h2=0x01000193;for(let r=0;r<5000;r++)for(const b of data){h1=Math.imul(h1^b,0x01000193)>>>0;h2=Math.imul(h2+b+r,0x85ebca6b)>>>0}
+return 'fallback:'+h1.toString(16)+h2.toString(16)}
+function setOwnerSession(){ownerLogged=true;try{sessionStorage.setItem('semarsakti_owner_session','1')}catch(e){}}
+function requireOwner(){if(ownerLogged)return true;openOwnerLogin(view);return false}
+function ownerTopAction(){if(ownerLogged)logoutOwner();else openOwnerLogin('dashboard')}
+function logoutOwner(){ownerLogged=false;try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
+view='etalase';closeModal();render();toast('Sudah keluar. Menu admin terkunci lagi.')}
+function openOwnerLogin(target){pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
+if(ownerLogged){go(pendingView);return}
+const rec=ownerRecord();
+if(!rec){openModal(`<h2>🔒 Buat Password Owner</h2><p class="sub">Password pertama untuk pemilik ${esc(S.toko.nama)}. Setelah dibuat, menu Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan hanya bisa dibuka dengan password ini. Etalase & ulasan tetap publik untuk pembeli.</p>
+<div class="lock-note">Buat sekarang di browser owner sebelum link disebar. Versi demo ini menyimpan password & data di browser ini saja (localStorage), belum database bersama — catat passwordnya, tidak ada reset dari server.</div>
+<form onsubmit="submitCreateOwner(event)"><div class="field"><label>Password owner baru</label>
+<input id="ownerPw1" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter"></div>
+<div class="field"><label>Ulangi password</label><input id="ownerPw2" type="password" autocomplete="new-password" minlength="6" required placeholder="Ketik ulang password"></div>
+<div class="form-error" id="ownerError"></div>
+<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
+<button type="submit" class="btn">Buat Password & Masuk</button></div></form>`);
+setTimeout(()=>$('ownerPw1')?.focus(),50)}
+else{openModal(`<h2>🔒 Login Owner</h2><p class="sub">Menu admin ${esc(S.toko.nama)} terkunci. Masukkan password owner untuk membuka Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan.</p>
+<form onsubmit="submitOwnerLogin(event)"><div class="field"><label>Password owner</label>
+<input id="ownerPw" type="password" autocomplete="current-password" required placeholder="Password owner"></div>
+<div class="form-error" id="ownerError"></div>
+<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
+<button type="submit" class="btn">Masuk</button></div></form>`);
+setTimeout(()=>$('ownerPw')?.focus(),50)}}
+async function submitCreateOwner(e){e.preventDefault();const a=$('ownerPw1').value,b=$('ownerPw2').value;
+if(a.length<6){$('ownerError').textContent='Password minimal 6 karakter.';return}
+if(a!==b){$('ownerError').textContent='Password ulangan tidak sama.';return}
+const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const hash=await hashPw(a,salt);
+try{localStorage.setItem('semarsakti_owner_v1',JSON.stringify({salt,hash,createdAt:new Date().toISOString()}))}catch(err){$('ownerError').textContent='Browser tidak bisa menyimpan password.';return}
+setOwnerSession();closeModal();toast('Password owner dibuat. Selamat datang, Owner!');go(pendingView)}
+async function submitOwnerLogin(e){e.preventDefault();const rec=ownerRecord();if(!rec)return openOwnerLogin(pendingView);
+const hash=await hashPw($('ownerPw').value,rec.salt);
+if(hash!==rec.hash){$('ownerError').textContent='Password salah. Coba lagi.';$('ownerPw').select();return}
+setOwnerSession();closeModal();toast('Login owner berhasil.');go(pendingView)}
+async function changeOwnerPassword(){if(!requireOwner())return;const cur=$('pwCurrent').value,a=$('pwNew1').value,b=$('pwNew2').value;
+const rec=ownerRecord();if(!rec)return toast('Password owner belum dibuat.');
+if(await hashPw(cur,rec.salt)!==rec.hash)return toast('Password sekarang salah.');
+if(a.length<6)return toast('Password baru minimal 6 karakter.');
+if(a!==b)return toast('Password baru ulangan tidak sama.');
+const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+localStorage.setItem('semarsakti_owner_v1',JSON.stringify({salt,hash:await hashPw(a,salt),createdAt:rec.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()}));
+$('pwCurrent').value=$('pwNew1').value=$('pwNew2').value='';toast('Password owner diganti.')}
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-function go(v){view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(v){if(ADMIN_VIEWS.includes(v)&&!ownerLogged){openOwnerLogin(v);return}view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
 function toggleTheme(){const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'light':'dark';S.theme=d?'light':'dark';save()}
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 if(S.brand)applyBrand(S.brand,false);
-function applyBrand(hex,announce=true){const map={'#8f6d12':['#8f6d12','#f3ead0','#fff','Emas Klasik'],'#a85a44':['#a85a44','#f6e3dc','#fff','Rose Gold'],'#9a7b2d':['#9a7b2d','#f3ead0','#fff','Champagne'],'#0a6e52':['#0a6e52','#dcf0e8','#fff','Zamrud'],'#1d4e89':['#1d4e89','#dfeaf6','#fff','Safir'],'#2b2620':['#2b2620','#e8e2d8','#fff','Hitam Elegan']};
+function applyBrand(hex,announce=true){if(announce&&!requireOwner())return;const map={'#8f6d12':['#8f6d12','#f3ead0','#fff','Emas Klasik'],'#a85a44':['#a85a44','#f6e3dc','#fff','Rose Gold'],'#9a7b2d':['#9a7b2d','#f3ead0','#fff','Champagne'],'#0a6e52':['#0a6e52','#dcf0e8','#fff','Zamrud'],'#1d4e89':['#1d4e89','#dfeaf6','#fff','Safir'],'#2b2620':['#2b2620','#e8e2d8','#fff','Hitam Elegan']};
 const m=map[hex];if(!m)return;const r=document.documentElement.style;r.setProperty('--brand',m[0]);r.setProperty('--brand-soft',m[1]);r.setProperty('--brand-ink',m[2]);S.brand=hex;save();if(announce){toast('Warna utama diganti ke '+m[3]+'.');render()}}
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function salesDays(n){const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d);
@@ -156,16 +210,24 @@ const os=S.orders.filter(o=>o.status!=='Dibatalkan'&&dayKey(o.iso||o.date)===k);
 out.push({date:d,key:k,omzet:os.reduce((s,o)=>s+Number(o.total||0),0),count:os.length,gram:os.reduce((s,o)=>s+Number(o.gram||0),0)})}return out}
 function statusPill(s){const c=s==='Baru'?'amber':(s==='Disiapkan'||s==='Dikirim')?'blue':s==='Selesai'?'green':s==='Dibatalkan'?'redp':'grey';return `<span class="pill ${c}">${esc(s)}</span>`}
 function render(){
+if(ADMIN_VIEWS.includes(view)&&!ownerLogged)view='etalase';
 document.title=(S.toko.nama||'Semar Sakti')+' — Toko Emas Online';
 $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
 $('avatar').textContent=(S.toko.nama||'S').trim().charAt(0).toUpperCase();
 const baru=S.orders.filter(o=>o.status==='Baru').length;
 const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('${v}')"><span>${ICONS[v]}</span>${l}${v==='pesanan'&&baru?`<span class="badge">${baru}</span>`:''}</button>`;
+$('exportBtn').style.display=ownerLogged?'':'none';
+$('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 <span>Login Owner</span>';
 $('sidebar').innerHTML=`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
-<div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
+${ownerLogged?`<div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
-<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`;
-$('footNote').textContent=`${S.toko.nama} — isi produk, foto, dan stok dari menu Produk. Setelah selesai, unduh data toko di menu Pengaturan supaya bisa dimuat lagi kapan pun.`;
+<button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
+<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`
+:`<div class="nav-label">Toko</div>${nav('etalase','Etalase')}
+<button class="nav-btn" onclick="openOwnerLogin('dashboard')"><span>🔒</span>Login Owner</button>
+<div class="side-foot"><b>Area owner terkunci</b><br>Pembeli bisa melihat etalase & ulasan. Dashboard, produk, pesanan, dan laporan hanya untuk owner.</div>`}`;
+$('footNote').textContent=ownerLogged?`${S.toko.nama} — isi produk, foto, dan stok dari menu Produk. Setelah selesai, unduh data toko di menu Pengaturan supaya bisa dimuat lagi kapan pun.`
+:`${S.toko.nama} — etalase online toko emas & perhiasan. Harga mengikuti harga emas hari ini.`;
 const cartN=Object.values(cart).reduce((s,q)=>s+q,0);
 $('cartFab').className='cart-fab'+(view==='etalase'&&cartN?' show':'');$('cartCount').textContent=cartN;
 $('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,laporan:vLaporan,etalase:vEtalase,pelanggan:vPelanggan,pengaturan:vPengaturan}[view]();
@@ -239,12 +301,12 @@ if(!S.products.length)return `<div class="card empty" style="padding:52px 24px">
 if(!list.length)return `<div class="card empty"><h2>Produk tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p></div>`;
 return `<div class="prod-grid">${list.map(p=>prodCard(p,true)).join('')}</div>`}
 function filterProduk(){$('produkWrap').innerHTML=produkGrid($('qProduk').value)}
-function stepStock(id,d){const p=S.products.find(x=>x.id===id);if(p){p.stock=Math.max(0,p.stock+d);save();render()}}
-function delProduct(id){const p=S.products.find(x=>x.id===id);S.products=S.products.filter(x=>x.id!==id);delete cart[id];save();render();toast(`Produk “${p?p.name:''}” dihapus.`)}
+function stepStock(id,d){if(!requireOwner())return;const p=S.products.find(x=>x.id===id);if(p){p.stock=Math.max(0,p.stock+d);save();render()}}
+function delProduct(id){if(!requireOwner())return;const p=S.products.find(x=>x.id===id);S.products=S.products.filter(x=>x.id!==id);delete cart[id];save();render();toast(`Produk “${p?p.name:''}” dihapus.`)}
 function openModal(html){$('modal').innerHTML=html;$('overlay').classList.add('show')}
 function closeModal(){$('overlay').classList.remove('show')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-function openProduct(id){editId=id||null;const p=id?S.products.find(x=>x.id===id):null;photoData=p?p.img||'':'';
+function openProduct(id){if(!requireOwner())return;editId=id||null;const p=id?S.products.find(x=>x.id===id):null;photoData=p?p.img||'':'';
 openModal(`<h2>${p?'Edit Produk':'Tambah Produk'}</h2><p class="sub">Isi nama, foto, kadar, berat, dan stok produkmu. Harga jual dihitung otomatis: berat × harga per gram kadar + ongkos.</p>
 <div class="field"><label>Nama produk</label><input id="fName" required placeholder="Contoh: Cincin Emas Bunga" value="${p?esc(p.name):''}"></div>
 <div class="field-row"><div class="field"><label>Kategori</label><select id="fCat">${CATS.map(c=>`<option ${p&&p.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
@@ -267,7 +329,7 @@ const drop=$('photoDrop');drop.querySelector('img')?.remove();drop.querySelector
 const im=document.createElement('img');im.src=photoData;drop.prepend(im)};img.src=url}
 function pricePreview(){const b=parseFloat($('fBerat').value),k=$('fKadar').value,o=Number($('fOngkos').value||0);
 $('pricePrev').textContent=b>0?`Harga jual: ${rp(Math.round((b*S.harga[k]+o)/1000)*1000)} (${gram(b)} × ${rp(S.harga[k])}/gr + ongkos ${rp(o)})`:'Harga jual: — isi berat untuk melihat harga'}
-function saveProduct(){const name=$('fName').value.trim(),berat=parseFloat($('fBerat').value),stock=parseInt($('fStok').value);
+function saveProduct(){if(!requireOwner())return;const name=$('fName').value.trim(),berat=parseFloat($('fBerat').value),stock=parseInt($('fStok').value);
 if(!name||!(berat>0)||isNaN(stock))return toast('Isi nama, berat, dan stok dulu ya.');
 const data={name,cat:$('fCat').value,kadar:$('fKadar').value,berat,ongkos:Number($('fOngkos').value||0),stock:Math.max(0,stock),img:photoData};
 if(editId){Object.assign(S.products.find(p=>p.id===editId),data);toast(`Produk “${name}” diperbarui.`)}
@@ -283,7 +345,7 @@ if(!list.length)return S.orders.length?`<div class="empty"><b>Tidak ada pesanan<
 :`<div class="empty"><b>Belum ada pesanan masuk</b><p>Pesanan dari pembeli akan tampil di sini.</p></div>`;
 return orderTable(list)}
 function filterPesanan(){$('pesananWrap').innerHTML=pesananList($('qPesanan').value)}
-function orderDetail(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
+function orderDetail(id){if(!requireOwner())return;const o=S.orders.find(x=>x.id===id);if(!o)return;
 const chain=['Baru','Disiapkan','Dikirim','Selesai'],next=chain[chain.indexOf(o.status)+1];
 openModal(`<h2>Pesanan ${esc(o.id)}</h2><p class="sub">${esc(o.date)} · via ${esc(o.channel||'Etalase')}</p>
 <div class="detail-row"><span>Pembeli</span><b>${esc(o.buyer)}</b></div>
@@ -294,7 +356,7 @@ openModal(`<h2>Pesanan ${esc(o.id)}</h2><p class="sub">${esc(o.date)} · via ${e
 <div class="detail-row"><span>Status</span>${statusPill(o.status)}</div>
 <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Tutup</button>
 ${next?`<button class="btn" onclick="advanceOrder('${o.id}')">Ubah ke “${next}”</button>`:''}</div>`)}
-function advanceOrder(id){const o=S.orders.find(x=>x.id===id);const chain=['Baru','Disiapkan','Dikirim','Selesai'];
+function advanceOrder(id){if(!requireOwner())return;const o=S.orders.find(x=>x.id===id);const chain=['Baru','Disiapkan','Dikirim','Selesai'];
 o.status=chain[chain.indexOf(o.status)+1]||o.status;save();closeModal();render();toast(`Pesanan ${id} sekarang berstatus ${o.status}.`)}
 function barChart(days){const max=Math.max(1,...days.map(d=>d.omzet));const W=720,H=240,P=20,bw=(W-P*2)/days.length;
 return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Omzet per hari">
@@ -320,7 +382,7 @@ ${[...days].reverse().map(d=>`<tr><td data-label="Tanggal">${d.date.toLocaleDate
 <section class="card panel"><div class="panel-head"><div><h2>Penjualan per Kategori</h2><div class="hint">Kontribusi omzet tiap kategori</div></div></div>
 ${cats.length?cats.map(([c,v])=>`<div class="rank-row"><div style="flex:1"><b>${esc(c)}</b><div class="bar"><i style="width:${tot?v/tot*100:0}%"></i></div></div><span class="num">${rpShort(v)} · ${tot?Math.round(v/tot*100):0}%</span></div>`).join('')
 :`<div class="empty"><b>Belum ada data kategori</b><p>Terisi setelah katalog & penjualan berjalan.</p></div>`}</section></div>`}
-function downloadCsv(){const days=salesDays(period);
+function downloadCsv(){if(!requireOwner())return;const days=salesDays(period);
 const rows=[['Tanggal','Omzet (Rp)','Jumlah Pesanan','Emas Terjual (gram)'],...days.map(d=>[d.key,d.omzet,d.count,Number(d.gram.toFixed(2))])];
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
 a.download=`laporan-penjualan-emas-${period}-hari.csv`;a.click();toast(`Laporan ${period} hari diunduh sebagai CSV — bisa dibuka di Excel.`)}
@@ -339,7 +401,7 @@ ${trust.length?`<div class="trust-grid">${trust.map((line,i)=>{const[a,b]=line.s
 ${S.products.length?`<div class="prod-grid">${S.products.map(p=>prodCard(p,false)).join('')}</div>`
 :`<div class="card empty"><div class="ico">🏬</div><h2>Etalase belum diisi</h2>
 <p>Produk yang ditambahkan dari menu Produk — lengkap dengan foto dan stoknya — akan tampil di sini untuk pembeli.</p>
-<button class="btn" onclick="go('produk')">Isi Produk Sekarang</button></div>`}
+<button class="btn" onclick="go('produk')">🔒 Login Owner untuk Isi Produk</button></div>`}
 <section class="card panel" style="margin-top:16px"><div class="panel-head"><div><h2>Ulasan Pelanggan</h2>
 <div class="hint">${S.reviews.length?`${starsView(Math.round(avg))} ${avg.toLocaleString('id-ID',{maximumFractionDigits:1})} dari 5 · ${S.reviews.length} ulasan`:'Belum ada ulasan — jadilah yang pertama memberi ulasan.'}</div></div></div>
 <div class="field"><label>Bintang</label><div class="stars" id="reviewStars">${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${n<=reviewStars?'on':''}" aria-label="${n} bintang" onclick="setReviewStars(${n})">★</button>`).join('')}</div></div>
@@ -354,7 +416,7 @@ function submitReview(){const name=$('rName').value.trim(),text=$('rText').value
 if(!name||!text)return toast('Isi nama dan ulasan dulu ya.');
 S.reviews.push({id:Date.now(),name,text,stars:reviewStars,date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})});
 save();render();toast('Makasih! Ulasan kamu sudah tampil.')}
-function delReview(id){S.reviews=S.reviews.filter(r=>r.id!==id);save();render();toast('Ulasan dihapus.')}
+function delReview(id){if(!requireOwner())return;S.reviews=S.reviews.filter(r=>r.id!==id);save();render();toast('Ulasan dihapus.')}
 function addCart(id){const p=S.products.find(x=>x.id===id);cart[id]=(cart[id]||0)+1;render();toast(`“${p.name}” masuk keranjang.`)}
 function openCart(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
 const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
@@ -424,20 +486,27 @@ ${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review"><div cla
 <div class="hint">Unduh katalog, foto, stok & harga emas jadi satu file. Muat file itu untuk mengembalikan isianmu.</div></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Unduh Data Toko</button>
 <label class="btn ghost" style="margin:0">Muat Data Toko<input type="file" accept=".json" class="hide" onchange="importData(this)"></label></div></section>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>🔒 Keamanan Owner</h2>
+<div class="hint">Password owner tersimpan di browser ini (demo localStorage, belum database bersama). Etalase & ulasan tetap publik.</div></div></div>
+<div class="field"><label>Password sekarang</label><input id="pwCurrent" type="password" autocomplete="current-password"></div>
+<div class="field-row"><div class="field"><label>Password baru</label><input id="pwNew1" type="password" autocomplete="new-password" minlength="6" placeholder="Minimal 6 karakter"></div>
+<div class="field"><label>Ulangi password baru</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="6"></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="changeOwnerPassword()">Ganti Password</button>
+<button class="btn ghost" onclick="logoutOwner()">Keluar Owner</button></div></section>
 <section class="card panel"><div class="panel-head"><div><h2>Mode Tampilan</h2><div class="hint">Terang atau gelap</div></div></div>
 <div class="seg"><button class="${document.documentElement.dataset.theme!=='dark'?'active':''}" onclick="setTheme('light')">Terang</button>
 <button class="${document.documentElement.dataset.theme==='dark'?'active':''}" onclick="setTheme('dark')">Gelap</button></div></section></div></div>`}
 function setTheme(m){document.documentElement.dataset.theme=m;S.theme=m;save();render()}
-function saveHarga(){['24K','17K','16K','8K'].forEach(k=>{const v=Number($('h_'+k).value);if(v>0)S.harga[k]=v});
+function saveHarga(){if(!requireOwner())return;['24K','17K','16K','8K'].forEach(k=>{const v=Number($('h_'+k).value);if(v>0)S.harga[k]=v});
 const bb=Number($('h_buyback').value);if(bb>0)S.buyback=bb;S.hargaDiatur=true;save();render();
 toast('Harga emas diperbarui — semua harga produk sudah menyesuaikan.')}
-function saveProfil(){S.toko={nama:$('tNama').value.trim()||'Semar Sakti',tagline:$('tTagline').value.trim(),
+function saveProfil(){if(!requireOwner())return;S.toko={nama:$('tNama').value.trim()||'Semar Sakti',tagline:$('tTagline').value.trim(),
 kota:$('tKota').value.trim(),jam:$('tJam').value.trim(),status:$('tStatus').value,layanan:$('tLayanan').value};
 save();render();toast(`Profil toko “${S.toko.nama}” tersimpan.`)}
-function exportData(){const data={toko:S.toko,hargaEmas:S.harga,buyback:S.buyback,hargaDiatur:S.hargaDiatur,produk:S.products,ulasan:S.reviews};
+function exportData(){if(!requireOwner())return;const data={toko:S.toko,hargaEmas:S.harga,buyback:S.buyback,hargaDiatur:S.hargaDiatur,produk:S.products,ulasan:S.reviews};
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
 a.download='data-toko-semar-sakti.json';a.click();toast('Data toko terunduh — simpan file ini untuk memuat katalog lagi.')}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+function importData(inp){if(!requireOwner())return;const f=inp.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.produk))throw 0;
 S.products=d.produk.filter(p=>p&&p.name).map(p=>({id:Number(p.id)||Date.now()+Math.random(),name:String(p.name),cat:CATS.includes(p.cat)?p.cat:'Cincin',
 kadar:KADAR_LABEL[p.kadar]?p.kadar:'17K',berat:Number(p.berat)||0,ongkos:Number(p.ongkos)||0,stock:Math.max(0,parseInt(p.stock)||0),

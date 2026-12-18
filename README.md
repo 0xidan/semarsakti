@@ -4,7 +4,10 @@ Web toko emas persis template Semar Sakti: sidebar Dashboard/Produk/Pesanan/Lapo
 Etalase/Pelanggan/Pengaturan, harga emas per kadar + buyback, grafik penjualan,
 laporan omzet/pesanan/gram + CSV, produk/foto/stok diisi klien, keranjang salin
 WhatsApp, pelanggan, ulasan pelanggan (form bintang/nama/ulasan di etalase,
-admin hapus ulasan di Pengaturan). Footer alamat/kontak belum ditambah,
+admin hapus ulasan di Pengaturan). Login owner: etalase + ulasan publik di
+https://semarsakti.vercel.app, menu Dashboard/Produk/Pesanan/Laporan/Pelanggan/
+Pengaturan terkunci password owner (password pertama dibuat owner lewat tombol
+Login Owner, bisa diganti di Pengaturan, ada tombol Keluar). Footer alamat/kontak belum ditambah,
 menunggu detail dari pemilik toko.
 
 ## Deploy Vercel gratis
@@ -15,7 +18,10 @@ menunggu detail dari pemilik toko.
 5. Nanti ganti domain: Project → Settings → Domains → tambah domain sendiri, ikuti DNS.
 
 ## Database
-- Tanpa Supabase: data tersimpan di browser admin (localStorage).
+- Tanpa Supabase: data + password owner tersimpan di browser admin (localStorage)
+  saja, belum database bersama. Artinya tiap browser/device punya data &
+  password sendiri, dan password pertama harus dibuat owner di browsernya
+  sebelum link disebar. Ini kunci demo, bukan keamanan server.
 - Supabase gratis: buat project di https://supabase.com, jalankan `supabase-schema.sql`
   di SQL Editor, isi `config.js` dengan Project URL + anon key, redeploy.
   Catatan: sinkronisasi penuh produk/pesanan ke Supabase perlu aktivasi setelah
