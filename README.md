@@ -38,6 +38,6 @@ Data tersimpan di browser + bisa diunduh/dimuat lewat Data Toko di Pengaturan.
 ## Database Supabase (login owner global semua perangkat)
 1. supabase.com → Start your project → login GitHub → New project: nama `semarsakti`, region Singapore, buat Database Password (simpan sendiri, jangan kirim ke chat).
 2. SQL Editor → paste isi `supabase-schema.sql` → Run.
-3. Authentication → Providers → Email: matikan "Confirm email" (biar akun owner langsung aktif), atau konfirmasi lewat email.
+3. Authentication → Providers → Email: matikan "Confirm email" DAN matikan "Allow new users to sign up" (pendaftaran publik OFF demi keamanan; kalau ON siapa pun bisa daftar dan jadi owner), atau konfirmasi lewat email.
 4. Settings → API: copy Project URL + anon public key → isi `config.js` (anon key aman publik, dilindungi RLS). JANGAN pakai service_role key.
-5. Push → Vercel auto-deploy. Buka /?owner=1 → Buat Akun Owner (email+password) sekali; di HP lain tinggal Login Owner email+password sama.
+5. Push → Vercel auto-deploy. Buat akun owner sekali di Supabase Authentication → Users → Add user (email+password owner, centang Auto Confirm User; hanya 1 user owner, jangan buat akun lain), lalu buka /?owner=1 → Login Owner; di HP lain tinggal Login Owner email+password sama.
