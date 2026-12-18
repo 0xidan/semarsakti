@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="mobile-vertical-v6">
+<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="owner-auth-settings-v7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -202,7 +202,7 @@ const rpShort=n=>{n=Number(n||0);if(n>=1e9)return 'Rp'+(n/1e9).toLocaleString('i
 const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' gr';
 const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
 const SB=(window.SEMARSAKTI_SUPABASE&&window.SEMARSAKTI_SUPABASE.url)?window.SEMARSAKTI_SUPABASE:null;
-let sbToken='';try{sbToken=sessionStorage.getItem('semarsakti_sb_token')||''}catch(e){}
+let sbToken='',sbUserEmail='';try{sbToken=sessionStorage.getItem('semarsakti_sb_token')||'';sbUserEmail=sessionStorage.getItem('semarsakti_sb_email')||'';localStorage.removeItem('semarsakti_owner_v1')}catch(e){}
 async function sbFetch(path,opts={}){if(!SB)throw new Error('no-supabase');
 const r=await fetch(SB.url.replace(/\/$/,'')+path,{...opts,headers:{apikey:SB.anonKey,Authorization:'Bearer '+(sbToken||SB.anonKey),'Content-Type':'application/json',...(opts.headers||{})}});
 if(!r.ok)throw new Error('Supabase '+r.status+' '+(await r.text()).slice(0,200));
@@ -242,16 +242,10 @@ const OWNER_MODE=new URLSearchParams(location.search).get('owner')==='1'||/(^|\/
 let ownerLogged=false,pendingView='dashboard';
 try{ownerLogged=OWNER_MODE&&sessionStorage.getItem('semarsakti_owner_session')==='1'}catch(e){}
 if(!OWNER_MODE){view='etalase';ownerLogged=false} else if(ownerLogged)view='dashboard';
-const ownerRecord=()=>{try{return JSON.parse(localStorage.getItem('semarsakti_owner_v1'))}catch(e){return null}};
-async function hashPw(pw,salt){const data=new TextEncoder().encode(salt+':'+pw);
-if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',data);
-return 'sha256:'+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-let h1=0x811c9dc5,h2=0x01000193;for(let r=0;r<5000;r++)for(const b of data){h1=Math.imul(h1^b,0x01000193)>>>0;h2=Math.imul(h2+b+r,0x85ebca6b)>>>0}
-return 'fallback:'+h1.toString(16)+h2.toString(16)}
 function setOwnerSession(){ownerLogged=true;try{sessionStorage.setItem('semarsakti_owner_session','1')}catch(e){}}
 function requireOwner(){if(!OWNER_MODE)return false;if(ownerLogged)return true;openOwnerLogin(view);return false}
 function ownerTopAction(){if(ownerLogged)logoutOwner();else openOwnerLogin('dashboard')}
-function logoutOwner(){ownerLogged=false;sbToken='';try{sessionStorage.removeItem('semarsakti_sb_token')}catch(e){}try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
+function logoutOwner(){ownerLogged=false;sbToken='';sbUserEmail='';try{sessionStorage.removeItem('semarsakti_sb_token');sessionStorage.removeItem('semarsakti_sb_email')}catch(e){}try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
 view='etalase';closeModal();render();toast('Sudah keluar. Menu admin terkunci lagi.')}
 function openOwnerLogin(target){if(!OWNER_MODE)return;pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
 if(ownerLogged){go(pendingView);return}
@@ -262,23 +256,7 @@ if(SB){openModal(`<h2>🔒 Login Owner</h2><p class="sub">Login owner global ${e
 <div class="modal-actions">
 <button type="submit" class="btn">Masuk</button></div></form>`);
 setTimeout(()=>$('ownerEmail')?.focus(),50);return}
-const rec=ownerRecord();
-if(!rec){openModal(`<h2>🔒 Buat Password Owner</h2><p class="sub">Password pertama untuk pemilik ${esc(S.toko.nama)}. Setelah dibuat, menu Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan hanya bisa dibuka dengan password ini. Etalase & ulasan tetap publik untuk pembeli.</p>
-<div class="lock-note">Buat sekarang di browser owner sebelum link disebar. Versi demo ini menyimpan password & data di browser ini saja (localStorage), belum database bersama — catat passwordnya, tidak ada reset dari server.</div>
-<form onsubmit="submitCreateOwner(event)"><div class="field"><label>Password owner baru</label>
-<input id="ownerPw1" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter"></div>
-<div class="field"><label>Ulangi password</label><input id="ownerPw2" type="password" autocomplete="new-password" minlength="6" required placeholder="Ketik ulang password"></div>
-<div class="form-error" id="ownerError"></div>
-<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
-<button type="submit" class="btn">Buat Password & Masuk</button></div></form>`);
-setTimeout(()=>$('ownerPw1')?.focus(),50)}
-else{openModal(`<h2>🔒 Login Owner</h2><p class="sub">Menu admin ${esc(S.toko.nama)} terkunci. Masukkan password owner untuk membuka Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan.</p>
-<form onsubmit="submitOwnerLogin(event)"><div class="field"><label>Password owner</label>
-<input id="ownerPw" type="password" autocomplete="current-password" required placeholder="Password owner"></div>
-<div class="form-error" id="ownerError"></div>
-<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
-<button type="submit" class="btn">Masuk</button></div></form>`);
-setTimeout(()=>$('ownerPw')?.focus(),50)}}
+openModal(`<h2>🔒 Login Owner</h2><p class="sub">Database belum terhubung. Hubungi admin toko.</p><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Tutup</button></div>`)}
 async function sbAuth(path){const email=$('ownerEmail').value.trim(),password=$('ownerPw').value;
 if(!email||password.length<6){$('ownerError').textContent='Isi email + password minimal 6 karakter.';return null}
 try{const r=await fetch(SB.url.replace(/\/$/,'')+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
@@ -286,31 +264,39 @@ const d=await r.json().catch(()=>({}));
 if(!r.ok){$('ownerError').textContent=d.msg||d.message||d.error_description||'Login gagal, cek email/password.';return null}
 return d}catch(e){$('ownerError').textContent='Tidak bisa konek ke database. Cek internet.';return null}}
 async function submitSbLogin(e){e.preventDefault();const d=await sbAuth('token?grant_type=password');if(!d)return;
-sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
+sbToken=d.access_token;sbUserEmail=(d.user&&d.user.email)||$('ownerEmail').value.trim();try{sessionStorage.setItem('semarsakti_sb_token',sbToken);sessionStorage.setItem('semarsakti_sb_email',sbUserEmail)}catch(err){}
 setOwnerSession();await sbLoad();closeModal();toast('Login owner berhasil — data database dimuat.');go(pendingView)}
-async function submitSbSignup(){toast('Pendaftaran publik dimatikan demi keamanan');return;const d=await sbAuth('signup');if(!d)return;
-if(d.access_token){sbToken=d.access_token;try{sessionStorage.setItem('semarsakti_sb_token',sbToken)}catch(err){}
-setOwnerSession();sbSync();closeModal();toast('Akun owner dibuat. Selamat datang, Owner!');go(pendingView)}
-else $('ownerError').textContent='Akun dibuat. Cek email untuk konfirmasi, lalu Login Owner.'}
-async function submitCreateOwner(e){e.preventDefault();const a=$('ownerPw1').value,b=$('ownerPw2').value;
-if(a.length<6){$('ownerError').textContent='Password minimal 6 karakter.';return}
-if(a!==b){$('ownerError').textContent='Password ulangan tidak sama.';return}
-const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const hash=await hashPw(a,salt);
-try{localStorage.setItem('semarsakti_owner_v1',JSON.stringify({salt,hash,createdAt:new Date().toISOString()}))}catch(err){$('ownerError').textContent='Browser tidak bisa menyimpan password.';return}
-setOwnerSession();closeModal();toast('Password owner dibuat. Selamat datang, Owner!');go(pendingView)}
-async function submitOwnerLogin(e){e.preventDefault();const rec=ownerRecord();if(!rec)return openOwnerLogin(pendingView);
-const hash=await hashPw($('ownerPw').value,rec.salt);
-if(hash!==rec.hash){$('ownerError').textContent='Password salah. Coba lagi.';$('ownerPw').select();return}
-setOwnerSession();closeModal();toast('Login owner berhasil.');go(pendingView)}
-async function changeOwnerPassword(){if(!requireOwner())return;const cur=$('pwCurrent').value,a=$('pwNew1').value,b=$('pwNew2').value;
-const rec=ownerRecord();if(!rec)return toast('Password owner belum dibuat.');
-if(await hashPw(cur,rec.salt)!==rec.hash)return toast('Password sekarang salah.');
-if(a.length<6)return toast('Password baru minimal 6 karakter.');
+async function sbUpdateUser(payload){
+if(!SB||!sbToken)throw new Error('Sesi owner habis, login lagi.');
+const r=await fetch(SB.url.replace(/\/$/,'')+'/auth/v1/user',{method:'PUT',headers:{apikey:SB.anonKey,Authorization:'Bearer '+sbToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.msg||d.message||d.error_description||d.error||('Gagal ('+r.status+'), cek password sekarang.'));
+return d}
+async function refreshOwnerEmail(){if(!SB||!sbToken)return;
+try{const r=await fetch(SB.url.replace(/\/$/,'')+'/auth/v1/user',{headers:{apikey:SB.anonKey,Authorization:'Bearer '+sbToken}});
+if(r.ok){const d=await r.json();if(d.email){sbUserEmail=d.email;try{sessionStorage.setItem('semarsakti_sb_email',sbUserEmail)}catch(e){}
+const el=$('ownerEmailNow');if(el)el.textContent=sbUserEmail}}}catch(e){}}
+async function changeOwnerEmail(){if(!requireOwner())return;
+const email=$('emailNew').value.trim().toLowerCase(),email2=$('emailNew2').value.trim().toLowerCase(),cur=$('pwCurrent').value;
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Email baru tidak valid.');
+if(email!==email2)return toast('Ulangan email baru tidak sama.');
+if(email===String(sbUserEmail||'').toLowerCase())return toast('Email baru sama dengan email sekarang.');
+if(!cur)return toast('Isi password sekarang dulu.');
+try{await sbUpdateUser({email,current_password:cur});
+$('emailNew').value=$('emailNew2').value=$('pwCurrent').value='';
+toast('Link konfirmasi dikirim ke email baru (dan email lama bila diminta). Klik konfirmasi, lalu login pakai email baru.')}
+catch(e){toast(e.message||'Ganti email gagal.')}}
+async function changeOwnerPassword(){if(!requireOwner())return;
+const cur=$('pwCurrent').value,a=$('pwNew1').value,b=$('pwNew2').value;
+if(!cur)return toast('Isi password sekarang dulu.');
+if(a.length<12||!/[a-z]/.test(a)||!/[A-Z]/.test(a)||!/\d/.test(a)||!/[^A-Za-z0-9]/.test(a))
+return toast('Password baru minimal 12 karakter, ada huruf kecil, besar, angka & simbol.');
 if(a!==b)return toast('Password baru ulangan tidak sama.');
-const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-localStorage.setItem('semarsakti_owner_v1',JSON.stringify({salt,hash:await hashPw(a,salt),createdAt:rec.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()}));
-$('pwCurrent').value=$('pwNew1').value=$('pwNew2').value='';toast('Password owner diganti.')}
+if(a===cur)return toast('Password baru sama dengan password sekarang.');
+try{await sbUpdateUser({password:a,current_password:cur});
+$('pwCurrent').value=$('pwNew1').value=$('pwNew2').value='';
+toast('Password owner diganti di database. Login berikutnya pakai password baru.')}
+catch(e){toast(e.message||'Ganti password gagal.')}}
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 function go(v){if(ADMIN_VIEWS.includes(v)&&!ownerLogged){openOwnerLogin(v);return}view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
 function toggleTheme(){const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'light':'dark';S.theme=d?'light':'dark';save()}
@@ -351,6 +337,7 @@ $('footNote').textContent=ownerLogged?`${S.toko.nama} — isi produk, foto, dan 
 :`${S.toko.nama} — etalase online toko emas & perhiasan. Harga mengikuti harga emas hari ini.`;
 $('cartFab').className='cart-fab'+(view==='etalase'&&cartN?' show':'');$('cartCount').textContent=cartN;
 $('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,laporan:vLaporan,etalase:vEtalase,pelanggan:vPelanggan,pengaturan:vPengaturan}[view]();
+if(view==='pengaturan'&&ownerLogged)refreshOwnerEmail();
 }
 function goldStrip(){const today=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
@@ -611,10 +598,14 @@ ${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review"><div cla
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Unduh Data Toko</button>
 <label class="btn ghost" style="margin:0">Muat Data Toko<input type="file" accept=".json" class="hide" onchange="importData(this)"></label></div></section>
 <section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>🔒 Keamanan Owner</h2>
-<div class="hint">Password owner tersimpan di browser ini (demo localStorage, belum database bersama). Etalase & ulasan tetap publik.</div></div></div>
-<div class="field"><label>Password sekarang</label><input id="pwCurrent" type="password" autocomplete="current-password"></div>
-<div class="field-row"><div class="field"><label>Password baru</label><input id="pwNew1" type="password" autocomplete="new-password" minlength="6" placeholder="Minimal 6 karakter"></div>
-<div class="field"><label>Ulangi password baru</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="6"></div></div>
+<div class="hint">Email & password owner tersimpan di database (Supabase Auth), berlaku di semua HP/komputer. Email sekarang: <b id="ownerEmailNow">${esc(sbUserEmail||'memuat…')}</b></div></div></div>
+<div class="field"><label>Password sekarang (wajib untuk ganti email/password)</label><input id="pwCurrent" type="password" autocomplete="current-password"></div>
+<div class="field-row"><div class="field"><label>Email owner baru</label><input id="emailNew" type="email" autocomplete="email" placeholder="email-baru@toko.com"></div>
+<div class="field"><label>Ulangi email baru</label><input id="emailNew2" type="email" autocomplete="email" placeholder="Ketik ulang email baru"></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" onclick="changeOwnerEmail()">Ganti Email</button></div>
+<div class="hint" style="margin-bottom:10px">Setelah klik Ganti Email, buka inbox email baru (dan email lama bila ada) lalu klik link konfirmasi. Login berikutnya pakai email baru.</div>
+<div class="field-row"><div class="field"><label>Password baru</label><input id="pwNew1" type="password" autocomplete="new-password" minlength="12" placeholder="Min. 12, huruf besar/kecil, angka, simbol"></div>
+<div class="field"><label>Ulangi password baru</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="12"></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="changeOwnerPassword()">Ganti Password</button>
 <button class="btn ghost" onclick="logoutOwner()">Keluar Owner</button></div></section>
 <section class="card panel"><div class="panel-head"><div><h2>Mode Tampilan</h2><div class="hint">Terang atau gelap</div></div></div>

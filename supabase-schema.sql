@@ -24,15 +24,31 @@ drop policy if exists "public insert orders" on public.orders;
 create policy "public insert orders" on public.orders for insert to anon with check(true);
 drop policy if exists "public insert reviews" on public.reviews;
 create policy "public insert reviews" on public.reviews for insert to anon with check(true);
--- Owner login (Supabase Auth, sign-up publik OFF): akses penuh semua tabel
+-- Owner login (Supabase Auth, sign-up publik OFF): akses penuh semua tabel.
+-- PENTING sebelum ganti email owner di Pengaturan web: jalankan schema versi ini
+-- SEKALI di SQL Editor. Policy lama terkunci ke email lama; versi ini mengunci
+-- ke ID akun owner (auth.uid), jadi ganti email tidak membuat owner kekunci keluar.
+create table if not exists public.owner_account(id uuid primary key);
+alter table public.owner_account enable row level security;
+revoke all on public.owner_account from public, anon, authenticated;
+insert into public.owner_account(id)
+  select id from auth.users where email='idantrinata23@gmail.com'
+  on conflict (id) do nothing;
+create or replace function public.is_owner() returns boolean
+language sql stable security definer set search_path=public,auth as $$
+  select exists(select 1 from public.owner_account where id=auth.uid())
+      or coalesce(auth.jwt()->>'email','')='idantrinata23@gmail.com'
+$$;
+revoke all on function public.is_owner() from public, anon;
+grant execute on function public.is_owner() to authenticated;
 drop policy if exists "owner all products" on public.products;
-create policy "owner all products" on public.products for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
+create policy "owner all products" on public.products for all to authenticated using (public.is_owner()) with check (public.is_owner());
 drop policy if exists "owner all orders" on public.orders;
-create policy "owner all orders" on public.orders for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
+create policy "owner all orders" on public.orders for all to authenticated using (public.is_owner()) with check (public.is_owner());
 drop policy if exists "owner all reviews" on public.reviews;
-create policy "owner all reviews" on public.reviews for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
+create policy "owner all reviews" on public.reviews for all to authenticated using (public.is_owner()) with check (public.is_owner());
 drop policy if exists "owner all settings" on public.settings;
-create policy "owner all settings" on public.settings for all to authenticated using ((auth.jwt()->>'email') = 'idantrinata23@gmail.com') with check ((auth.jwt()->>'email') = 'idantrinata23@gmail.com');
+create policy "owner all settings" on public.settings for all to authenticated using (public.is_owner()) with check (public.is_owner());
 -- Least-privilege grants: cabut semua, beri hanya yang dibutuhkan
 revoke all on public.products, public.orders, public.reviews, public.settings from public, anon, authenticated;
 grant select on public.products, public.settings, public.reviews to anon;
