@@ -4,9 +4,11 @@ Web toko emas persis template Semar Sakti: sidebar Dashboard/Produk/Pesanan/Lapo
 Etalase/Pelanggan/Pengaturan, harga emas per kadar + buyback, grafik penjualan,
 laporan omzet/pesanan/gram + CSV, produk/foto/stok diisi klien, keranjang salin
 WhatsApp, pelanggan, ulasan pelanggan (form bintang/nama/ulasan di etalase,
-admin hapus ulasan di Pengaturan). Login owner: etalase + ulasan publik di
-https://semarsakti.vercel.app, menu Dashboard/Produk/Pesanan/Laporan/Pelanggan/
-Pengaturan terkunci password owner (password pertama dibuat owner lewat tombol
+admin hapus ulasan di Pengaturan). Login owner: link publik
+https://semarsakti.vercel.app hanya menampilkan etalase, keranjang/beli, dan
+ulasan — sidebar admin disembunyikan total, hanya ada tombol kecil Login Owner.
+Menu Dashboard/Produk/Pesanan/Laporan/Pelanggan/Pengaturan baru muncul setelah
+login password owner (password pertama dibuat owner lewat tombol
 Login Owner, bisa diganti di Pengaturan, ada tombol Keluar). Footer alamat/kontak belum ditambah,
 menunggu detail dari pemilik toko.
 

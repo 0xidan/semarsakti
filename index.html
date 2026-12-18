@@ -14,6 +14,11 @@ h1,h2,h3,.serif{font-family:Marcellus,serif;font-weight:400;line-height:1.15;mar
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.hide{display:none!important}
 .app{display:grid;grid-template-columns:248px 1fr;min-height:100dvh}
+.app.public{grid-template-columns:1fr}.app.public .sidebar{display:none!important}
+.app.public main{padding-bottom:48px}.app.public .topbar{justify-content:flex-end;margin-bottom:14px}
+.app.public .top-title,.app.public .avatar,.app.public #themeBtn,.app.public #exportBtn{display:none!important}
+#ownerBtn.small-owner{padding:7px 12px;min-height:36px;font-size:.82rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+body.public .cart-fab{bottom:18px}body.public .toast{bottom:24px}
 .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
 .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}.brand-tile{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#e6c65c,#a87f14);color:#2a1e03;display:grid;place-items:center;flex:none}
 .brand-name{font-family:Marcellus,serif;font-size:1.28rem;color:#f3e5bd}.brand-tag{font-size:.74rem;opacity:.75}
@@ -111,13 +116,13 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app public" id="app">
 <aside class="sidebar" id="sidebar"></aside>
 <main>
-<div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></div>
-<div class="top-actions"><button class="btn ghost" id="exportBtn" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
-<button class="btn" id="ownerBtn" onclick="ownerTopAction()">🔒 <span>Login Owner</span></button>
-<button class="icon-btn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
+<div class="topbar"><div class="top-title"><h1 id="pageTitle">Etalase</h1><p id="pageSub"></p></div>
+<div class="top-actions"><button class="btn ghost" id="exportBtn" style="display:none" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
+<button class="btn small-owner" id="ownerBtn" onclick="ownerTopAction()">🔒 Login Owner</button>
+<button class="icon-btn" id="themeBtn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
 <div class="avatar" id="avatar">S</div></div></div>
 <div id="views"></div>
 <p class="foot-note" id="footNote"></p>
@@ -216,16 +221,16 @@ $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view]
 $('avatar').textContent=(S.toko.nama||'S').trim().charAt(0).toUpperCase();
 const baru=S.orders.filter(o=>o.status==='Baru').length;
 const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('${v}')"><span>${ICONS[v]}</span>${l}${v==='pesanan'&&baru?`<span class="badge">${baru}</span>`:''}</button>`;
+$('app').classList.toggle('public',!ownerLogged);
+document.body.classList.toggle('public',!ownerLogged);
 $('exportBtn').style.display=ownerLogged?'':'none';
-$('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 <span>Login Owner</span>';
-$('sidebar').innerHTML=`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
-${ownerLogged?`<div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
+$('ownerBtn').className=ownerLogged?'btn':'btn small-owner';
+$('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 Login Owner';
+$('sidebar').innerHTML=!ownerLogged?'':`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+<div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
 <button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
-<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`
-:`<div class="nav-label">Toko</div>${nav('etalase','Etalase')}
-<button class="nav-btn" onclick="openOwnerLogin('dashboard')"><span>🔒</span>Login Owner</button>
-<div class="side-foot"><b>Area owner terkunci</b><br>Pembeli bisa melihat etalase & ulasan. Dashboard, produk, pesanan, dan laporan hanya untuk owner.</div>`}`;
+<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`;
 $('footNote').textContent=ownerLogged?`${S.toko.nama} — isi produk, foto, dan stok dari menu Produk. Setelah selesai, unduh data toko di menu Pengaturan supaya bisa dimuat lagi kapan pun.`
 :`${S.toko.nama} — etalase online toko emas & perhiasan. Harga mengikuti harga emas hari ini.`;
 const cartN=Object.values(cart).reduce((s,q)=>s+q,0);
@@ -236,7 +241,7 @@ function goldStrip(){const today=new Date().toLocaleDateString('id-ID',{weekday:
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
 return `<section class="gold-strip"><div class="panel-head" style="margin:0"><div><h2>Harga Emas Hari Ini</h2>
 <div class="hint">${today} · ${S.hargaDiatur?'perbarui harga tiap pagi di menu Pengaturan':'harga awal — wajib diperbarui di menu Pengaturan sebelum etalase dibuka'}</div></div>
-<button class="btn ghost small" onclick="go('pengaturan')">Ubah Harga</button></div>
+${ownerLogged?`<button class="btn ghost small" onclick="go('pengaturan')">Ubah Harga</button>`:''}</div>
 <div class="gold-grid">${['24K','17K','16K','8K'].map(cell).join('')}
 <div class="gold-cell dashed"><div class="lbl">Buyback 24K</div><div class="val num">${rp(S.buyback)}</div><div class="per">per gram · kami beli kembali</div></div></div></section>`}
 function lineChart(days){const max=Math.max(1000000,...days.map(d=>d.omzet));const W=720,H=250,P=46;
@@ -400,8 +405,7 @@ ${trust.length?`<div class="trust-grid">${trust.map((line,i)=>{const[a,b]=line.s
 <span class="chip-ico" style="background:var(--brand-soft)">${icons[i]}</span><div><b>${esc(a)}</b><div class="hint">${esc(b||'')}</div></div></div>`}).join('')}</div>`:''}
 ${S.products.length?`<div class="prod-grid">${S.products.map(p=>prodCard(p,false)).join('')}</div>`
 :`<div class="card empty"><div class="ico">🏬</div><h2>Etalase belum diisi</h2>
-<p>Produk yang ditambahkan dari menu Produk — lengkap dengan foto dan stoknya — akan tampil di sini untuk pembeli.</p>
-<button class="btn" onclick="go('produk')">🔒 Login Owner untuk Isi Produk</button></div>`}
+<p>Koleksi perhiasan kami segera hadir di sini. Silakan kembali lagi nanti.</p></div>`}
 <section class="card panel" style="margin-top:16px"><div class="panel-head"><div><h2>Ulasan Pelanggan</h2>
 <div class="hint">${S.reviews.length?`${starsView(Math.round(avg))} ${avg.toLocaleString('id-ID',{maximumFractionDigits:1})} dari 5 · ${S.reviews.length} ulasan`:'Belum ada ulasan — jadilah yang pertama memberi ulasan.'}</div></div></div>
 <div class="field"><label>Bintang</label><div class="stars" id="reviewStars">${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${n<=reviewStars?'on':''}" aria-label="${n} bintang" onclick="setReviewStars(${n})">★</button>`).join('')}</div></div>
