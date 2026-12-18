@@ -1,7 +1,11 @@
 # Semar Sakti — Toko Emas Online
 
-Web toko emas: etalase, harga emas per kadar + buyback, keranjang/checkout WhatsApp,
-admin password, dashboard, produk/foto/stok diisi klien, pesanan, laporan CSV, pelanggan.
+Web toko emas persis template Semar Sakti: sidebar Dashboard/Produk/Pesanan/Laporan/
+Etalase/Pelanggan/Pengaturan, harga emas per kadar + buyback, grafik penjualan,
+laporan omzet/pesanan/gram + CSV, produk/foto/stok diisi klien, keranjang salin
+WhatsApp, pelanggan, ulasan pelanggan (form bintang/nama/ulasan di etalase,
+admin hapus ulasan di Pengaturan). Footer alamat/kontak belum ditambah,
+menunggu detail dari pemilik toko.
 
 ## Deploy Vercel gratis
 1. Login https://vercel.com (GitHub 0xidan).
@@ -18,6 +22,6 @@ admin password, dashboard, produk/foto/stok diisi klien, pesanan, laporan CSV, p
   kredensial project ada; schema + policy baca publik sudah disiapkan, tulis admin
   jangan dibuka ke anon.
 
-## Admin pertama
-Buka web → Admin → buat password pertama → kasih ke klien.
-Klien isi harga emas, nomor WA toko, produk, foto, stok sendiri.
+## Isi awal
+Klien isi harga emas di Pengaturan, lalu produk, foto, dan stok di menu Produk.
+Data tersimpan di browser + bisa diunduh/dimuat lewat Data Toko di Pengaturan.

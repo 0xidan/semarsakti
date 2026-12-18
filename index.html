@@ -1,83 +1,453 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Semar Sakti — Toko Emas & Perhiasan</title>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Semar Sakti — Toko Emas Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0b08;--card:#1a160f;--gold:#d4af37;--txt:#f5ecd7;--mut:#b8a888;--line:#3a2f1d}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:20px;text-align:center;border-bottom:1px solid var(--line)}h1{color:var(--gold);margin:0}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}button{background:var(--gold);border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}main{max-width:1100px;margin:auto;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.card img{width:100%;height:180px;object-fit:cover;border-radius:8px;background:#000}.price{color:var(--gold);font-weight:800;font-size:18px}
-input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--txt)}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}.hide{display:none}.mut{color:var(--mut)}
-</style></head><body>
-<header><h1>✦ SEMAR SAKTI ✦</h1><p class="mut">Toko Emas & Perhiasan</p><div id="harga"></div></header>
-<nav>
-<button onclick="show('etalase')">Etalase</button><button class="ghost" onclick="show('keranjang')">Keranjang (<span id="cartn">0</span>)</button>
-<button class="ghost" onclick="adminGate()">Admin</button></nav>
+:root{color-scheme:light dark;--bg:#f6f4ef;--surface:#fff;--surface2:#efe9db;--ink:#211a0e;--muted:#75694f;--line:#e4dcc8;--brand:#8f6d12;--brand-ink:#fff;--brand-soft:#f3ead0;--gold:#c9a227;--gold-soft:#f7efd6;--amber:#b96a06;--amber-soft:#fbeed3;--red:#c0392b;--red-soft:#fae6e3;--blue:#2563eb;--blue-soft:#e3ecfd;--green:#2e7d4f;--green-soft:#e2f1e6;--sidebar:#171310;--sidebar-ink:#e3d5b8;--radius:16px;--shadow:0 1px 2px rgba(60,45,5,.06),0 8px 24px -12px rgba(60,45,5,.22)}
+html[data-theme="dark"]{--bg:#12100b;--surface:#1d1a13;--surface2:#282219;--ink:#f0e8d5;--muted:#a99a7a;--line:#38301f;--brand:#d9b64a;--brand-ink:#241a02;--brand-soft:#332a14;--gold-soft:#2c2412;--sidebar:#0d0b08}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3,.serif{font-family:Marcellus,serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.hide{display:none!important}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100dvh}
+.sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}.brand-tile{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#e6c65c,#a87f14);color:#2a1e03;display:grid;place-items:center;flex:none}
+.brand-name{font-family:Marcellus,serif;font-size:1.28rem;color:#f3e5bd}.brand-tag{font-size:.74rem;opacity:.75}
+.nav-label{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin:14px 10px 6px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;min-height:44px;border:0;border-radius:12px;background:transparent;color:inherit;font-weight:600;font-size:.93rem;text-align:left;position:relative}
+.nav-btn:hover{background:rgba(255,255,255,.08)}.nav-btn.active{background:linear-gradient(135deg,#e6c65c,#b8912a);color:#2a1e03}
+.nav-btn svg{width:20px;height:20px;flex:none}.badge{margin-left:auto;background:#c0392b;color:#fff;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
+.side-foot{margin-top:auto;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:14px;font-size:.82rem;line-height:1.55}
+.side-foot b{color:#f3e5bd}
+main{padding:26px clamp(16px,3.5vw,40px) 48px;max-width:1240px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.topbar h1{font-size:clamp(1.6rem,3vw,2.15rem)}.topbar p{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.top-actions{display:flex;gap:10px;align-items:center;flex:none}
+.btn{border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;border:1px solid transparent;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}.btn.small{padding:8px 13px;border-radius:10px;min-height:40px}.btn.danger{background:var(--surface);border-color:var(--line);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800}
+.view{display:none}.view.active{display:block;animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel{padding:20px}.panel h2{font-size:1.14rem}.hint{color:var(--muted);font-size:.83rem;margin-top:4px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.gold-strip{background:linear-gradient(120deg,var(--surface) 55%,var(--gold-soft));border:1px solid var(--gold);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.gold-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.gold-cell{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px}.gold-cell.dashed{border-style:dashed}
+.gold-cell .lbl{text-transform:uppercase;color:var(--brand);font-weight:800;font-size:.72rem;letter-spacing:.06em}.gold-cell .val{font-weight:800;font-size:1.06rem;margin:4px 0}.gold-cell .per{color:var(--muted);font-size:.8rem}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}.report-grid{grid-template-columns:repeat(3,1fr)}.kpi{padding:18px}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;font-weight:600}
+.chip-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.kpi .val{font-size:1.55rem;font-weight:800;margin:10px 0 4px}.kpi .delta{color:var(--muted);font-size:.82rem}
+.grid-2{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--surface2);border-radius:999px;padding:4px;gap:4px}.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-weight:700;color:var(--muted)}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.empty{text-align:center;padding:36px 20px}.empty .ico{width:64px;height:64px;border-radius:18px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 14px}
+.empty h2{margin-bottom:8px}.empty p{color:var(--muted);max-width:520px;margin:0 auto 16px;line-height:1.6}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.search{flex:1;min-width:190px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.search input{border:0!important;padding:11px 0!important;min-height:44px;background:transparent;width:100%}
+input,select,textarea{width:100%;padding:11px 14px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+label{font-weight:700;font-size:.85rem;display:block;margin-bottom:6px}.field{margin-bottom:14px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:700}
+.fchip.active{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}
+.prod{overflow:hidden;display:flex;flex-direction:column}.prod-art{height:172px;background:var(--surface2);position:relative;display:grid;place-items:center;color:var(--muted);text-align:center;padding:12px}
+.prod-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kadar-badge{position:absolute;top:10px;left:10px;background:rgba(23,19,16,.85);color:#f3e5bd;font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 10px;z-index:2}
+.prod-body{padding:15px;display:flex;flex-direction:column;gap:5px;flex:1}.prod-cat{text-transform:uppercase;font-size:.72rem;font-weight:800;letter-spacing:.09em;color:var(--brand)}
+.prod-name{font-weight:800;font-size:.98rem}.prod-meta{color:var(--muted);font-size:.82rem}.prod-price{font-weight:800;font-size:1.1rem;margin-top:auto}
+.prod-per{color:var(--muted);font-size:.78rem}.prod-actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;gap:6px}.stepper button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800}
+.stepper span{min-width:34px;text-align:center;font-weight:800}.red{color:var(--red);font-weight:700}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:.8rem;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--surface2)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:700}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.green{background:var(--green-soft);color:var(--green)}.pill.redp{background:var(--red-soft);color:var(--red)}.pill.grey{background:var(--surface2);color:var(--muted)}
+.rank-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rank-row:last-child{border-bottom:0}
+.rank-thumb{width:46px;height:46px;border-radius:10px;background:var(--surface2);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--muted);overflow:hidden}
+.bar{height:7px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e6c65c,#b8912a);border-radius:999px}
+.shop-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px;margin-bottom:16px}
+.shop-tile{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#e6c65c,#a87f14);color:#2a1e03;display:grid;place-items:center;font-family:Marcellus,serif;font-size:1.5rem;flex:none}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.cart-fab{position:fixed;right:18px;bottom:18px;z-index:40;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:var(--shadow);display:none;align-items:center;gap:9px}
+.cart-fab.show{display:inline-flex}.cart-count{background:var(--surface);color:var(--brand);border-radius:999px;padding:1px 9px}
+.overlay{position:fixed;inset:0;background:rgba(20,15,5,.55);z-index:50;display:none;place-items:center;padding:16px}.overlay.show{display:grid}
+.modal{background:var(--surface);border-radius:20px;width:min(480px,100%);max-height:88dvh;overflow:auto;padding:24px}
+.modal h2{margin-bottom:6px}.modal .sub{color:var(--muted);font-size:.88rem;line-height:1.55;margin-bottom:18px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.photo-drop{border:1.5px dashed var(--gold);background:var(--surface2);border-radius:14px;padding:14px;text-align:center}
+.photo-drop img{max-width:100%;max-height:190px;border-radius:10px}
+.price-preview{background:var(--gold-soft);border-radius:12px;padding:13px 15px;font-weight:700}
+.detail-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.detail-row span{color:var(--muted)}.detail-row b{text-align:right}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#171310;color:#f3e5bd;border-radius:14px;padding:13px 20px;font-weight:700;font-size:.9rem;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px;line-height:1.6}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:52px;height:52px;border-radius:16px;border:3px solid transparent;cursor:pointer}
+.swatch.active{border-color:var(--ink)}
+.stars{display:flex;gap:4px}.star-btn{background:none;border:0;font-size:30px;line-height:1;color:var(--line);padding:2px}
+.star-btn.on{color:var(--gold)}.stars-view{color:var(--gold);letter-spacing:2px}
+.review{padding:16px 0;border-bottom:1px solid var(--line)}.review:last-child{border-bottom:0}
+.review-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.review p{margin:8px 0 0;line-height:1.6}
+@media(max-width:980px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.report-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.gold-grid{grid-template-columns:repeat(3,1fr)}.trust-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}main{padding:20px 14px 110px}
+.sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:45;flex-direction:row;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:2px}
+.brand,.nav-label,.side-foot{display:none}.nav-btn{flex:1;flex-direction:column;gap:3px;padding:7px 2px;font-size:.58rem;white-space:nowrap;min-height:52px;justify-content:center}
+.nav-btn svg{width:20px;height:20px}.badge{position:absolute;top:2px;right:6px;margin:0}
+.gold-grid{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}.cart-fab{bottom:92px}.toast{bottom:96px}
+table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td::before{content:attr(data-label);color:var(--muted);font-weight:700;font-size:.8rem}}
+@media(max-width:440px){.report-grid{grid-template-columns:1fr}.kpi-grid{gap:10px}.kpi .val{font-size:1.18rem}.prod-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.prod-art{height:118px}.prod-body{padding:12px}.field-row{grid-template-columns:1fr}.top-actions .btn span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
 <main>
-<section id="etalase"><input id="q" placeholder="Cari cincin, kalung, gelang..." oninput="render()"><div class="grid" id="products"></div>
-<p class="mut" id="empty">Produk belum diisi. Admin login untuk tambah produk, foto, dan stok.</p></section>
-
-<section id="keranjang" class="hide"><h2>Keranjang</h2><div id="cart"></div>
-<input id="cname" placeholder="Nama pembeli"><input id="cphone" placeholder="No WhatsApp pembeli">
-<button onclick="checkout()">Checkout / Pesan</button></section>
-
-<section id="admin" class="hide"><h2>Dashboard Admin</h2><div id="dash"></div>
-<h3>Harga Emas Hari Ini (Rp/gram)</h3>
-<label>24K <input id="h24" type="number"></label><label>17K <input id="h17" type="number"></label>
-<label>16K <input id="h16" type="number"></label><label>8K <input id="h8" type="number"></label>
-<label>Buyback <input id="hbb" type="number"></label><label>No WA Toko <input id="wa" placeholder="628..."></label>
-<button onclick="saveSettings()">Simpan Harga & Pengaturan</button>
-<h3>Tambah / Edit Produk</h3>
-<input id="pname" placeholder="Nama produk"><select id="pcat"><option>Cincin</option><option>Kalung</option><option>Gelang</option><option>Anting</option><option>Liontin</option><option>Emas Batangan</option></select>
-<select id="pkarat"><option>24K</option><option>17K</option><option>16K</option><option>8K</option></select>
-<input id="pweight" type="number" step="0.01" placeholder="Berat gram"><input id="pcost" type="number" placeholder="Ongkos Rp">
-<input id="pstock" type="number" placeholder="Stok"><input id="pphoto" type="file" accept="image/*">
-<button onclick="saveProduct()">Simpan Produk</button><div id="plist"></div>
-<h3>Pesanan</h3><div id="orders"></div>
-<h3>Laporan Penjualan</h3><button onclick="csv()">Download CSV Laporan</button>
-<h3>Pelanggan</h3><div id="customers"></div>
-<h3>Database Supabase (opsional)</h3><p class="mut">Isi URL + anon key Supabase di config.js untuk data bersama semua pengunjung. Tanpa itu data tersimpan di browser ini.</p>
-</section></main>
+<div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></div>
+<div class="top-actions"><button class="btn ghost" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
+<button class="icon-btn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
+<div class="avatar" id="avatar">S</div></div></div>
+<div id="views"></div>
+<p class="foot-note" id="footNote"></p>
+</main>
+</div>
+<button class="cart-fab" id="cartFab" onclick="openCart()">🛒 Keranjang <span class="cart-count" id="cartCount">0</span></button>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-const KEY='semarsakti_v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"orders":[],"settings":{"24K":0,"17K":0,"16K":0,"8K":0,"buyback":0,"wa":""},"adminPass":""}');
-let cart=[];const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
-const price=p=>Math.round(p.weight*(db.settings[p.karat]||0)+Number(p.cost||0));
-function show(id){['etalase','keranjang','admin'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));render()}
-function adminGate(){if(!db.adminPass){let p=prompt('Buat password admin pertama:');if(!p)return;db.adminPass=p;save();alert('Password admin dibuat. Simpan baik-baik.');}
-else if(prompt('Password admin:')!==db.adminPass)return alert('Password salah');show('admin')}
-function render(){document.getElementById('harga').innerHTML=['24K','17K','16K','8K'].map(k=>`${k}: <b>${rp(db.settings[k])}</b>`).join(' · ')+` · Buyback: <b>${rp(db.settings.buyback)}</b>`;
-let q=(document.getElementById('q').value||'').toLowerCase();
-let list=db.products.filter(p=>p.name.toLowerCase().includes(q));
-document.getElementById('empty').style.display=list.length?'none':'block';
-document.getElementById('products').innerHTML=list.map(p=>`<div class="card">${p.photo?`<img src="${p.photo}">`:''}<h3>${p.name}</h3><p class="mut">${p.cat} · ${p.karat} · ${p.weight} gram · stok ${p.stock}</p><p class="price">${rp(price(p))}</p><button onclick="addCart(${p.id})" ${p.stock<1?'disabled':''}>${p.stock<1?'Stok habis':'Masuk Keranjang'}</button></div>`).join('');
-document.getElementById('cartn').textContent=cart.length;
-document.getElementById('cart').innerHTML=cart.map((p,i)=>`<p>${p.name} — ${rp(price(p))} <button class="ghost" onclick="cart.splice(${i},1);render()">Hapus</button></p>`).join('')+`<p><b>Total ${rp(cart.reduce((s,p)=>s+price(p),0))}</b></p>`;
-let done=db.orders.filter(o=>o.status==='Selesai');
-document.getElementById('dash').innerHTML=`<div class="grid"><div class="card">Omzet selesai<br><b>${rp(done.reduce((s,o)=>s+o.total,0))}</b></div><div class="card">Pesanan<br><b>${db.orders.length}</b></div><div class="card">Produk<br><b>${db.products.length}</b></div><div class="card">Gram terjual<br><b>${done.reduce((s,o)=>s+o.items.reduce((a,i)=>a+Number(i.weight||0),0),0)}</b></div></div>`;
-['24K','17K','16K','8K'].forEach(k=>document.getElementById('h'+k.slice(0,-1)).value=db.settings[k]||'');
-document.getElementById('hbb').value=db.settings.buyback||'';document.getElementById('wa').value=db.settings.wa||'';
-document.getElementById('plist').innerHTML=db.products.map(p=>`<p>${p.name} · stok ${p.stock} · ${rp(price(p))} <button class="ghost" onclick="db.products=db.products.filter(x=>x.id!=${p.id});save()">Hapus</button></p>`).join('');
-document.getElementById('orders').innerHTML='<table><tr><th>Tanggal</th><th>Pembeli</th><th>Total</th><th>Status</th></tr>'+db.orders.map((o,i)=>`<tr><td>${o.date}</td><td>${o.name} ${o.phone}</td><td>${rp(o.total)}</td><td><select onchange="setStatus(${i},this.value)">${['Baru','Diproses','Selesai','Batal'].map(s=>`<option ${o.status==s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')+'</table>';
-let cust={};db.orders.forEach(o=>cust[o.phone||o.name]=o.name);
-document.getElementById('customers').innerHTML=Object.entries(cust).map(([k,v])=>`<p>${v} — ${k}</p>`).join('')||'<p class="mut">Belum ada pelanggan.</p>';}
-function addCart(id){cart.push(db.products.find(p=>p.id==id));render();alert('Masuk keranjang')}
-function checkout(){if(!cart.length)return alert('Keranjang kosong');let name=document.getElementById('cname').value,phone=document.getElementById('cphone').value;
-if(!name||!phone)return alert('Isi nama + WhatsApp');
-cart.forEach(p=>{let x=db.products.find(y=>y.id==p.id);if(x&&x.stock>0)x.stock--});
-let o={date:new Date().toLocaleString('id-ID'),name,phone,items:cart,total:cart.reduce((s,p)=>s+price(p),0),status:'Baru'};db.orders.push(o);cart=[];save();
-if(db.settings.wa)window.open('https://wa.me/'+db.settings.wa+'?text='+encodeURIComponent('Halo Semar Sakti, saya '+name+' pesan total '+rp(o.total)));
-alert('Pesanan masuk. Terima kasih!');show('etalase')}
-function setStatus(i,s){db.orders[i].status=s;save()}
-function saveSettings(){['24K','17K','16K','8K'].forEach(k=>db.settings[k]=Number(document.getElementById('h'+k.slice(0,-1)).value||0));
-db.settings.buyback=Number(document.getElementById('hbb').value||0);db.settings.wa=document.getElementById('wa').value.replace(/\D/g,'');save();alert('Tersimpan')}
-function saveProduct(){let f=document.getElementById('pphoto').files[0];let add=photo=>{db.products.push({id:Date.now(),name:document.getElementById('pname').value,cat:document.getElementById('pcat').value,karat:document.getElementById('pkarat').value,weight:Number(document.getElementById('pweight').value||0),cost:Number(document.getElementById('pcost').value||0),stock:Number(document.getElementById('pstock').value||0),photo});save();alert('Produk tampil di etalase')};
-if(!document.getElementById('pname').value)return alert('Nama produk kosong');
-if(f){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(f)}else add('')}
-function csv(){let rows=[['Tanggal','Pembeli','WhatsApp','Total','Status'],...db.orders.map(o=>[o.date,o.name,o.phone,o.total,o.status])];
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='laporan-semarsakti.csv';a.click()}
+const KADAR_LABEL={'24K':'24K · 999,9','17K':'17K · 750','16K':'16K · 700','8K':'8K · 375'};
+const CATS=['Cincin','Kalung','Gelang','Anting','Liontin','Emas Batangan'];
+const TITLES={dashboard:['Dashboard','Ringkasan penjualan toko emasmu hari ini.'],produk:['Produk','Kelola koleksi perhiasan, kadar, berat, dan stok.'],pesanan:['Pesanan','Pantau dan proses pesanan yang masuk.'],laporan:['Laporan','Rekap omzet, pesanan, dan gram terjual.'],etalase:['Etalase','Tampilan toko yang dilihat pembeli.'],pelanggan:['Pelanggan','Pembeli yang pernah belanja di tokomu.'],pengaturan:['Pengaturan','Harga emas, profil toko, warna, dan tampilan.']};
+const ICONS={dashboard:'▦',produk:'◎',pesanan:'🧾',laporan:'📊',etalase:'🏬',pelanggan:'👥',pengaturan:'⚙'};
+let S;
+try{S=JSON.parse(localStorage.getItem('semarsakti_v2'))}catch(e){}
+if(!S||!Array.isArray(S.products))S={harga:{'24K':2850000,'17K':2050000,'16K':1900000,'8K':1050000},buyback:2680000,hargaDiatur:false,
+toko:{nama:'Semar Sakti',tagline:'Toko Emas & Perhiasan',kota:'',jam:'',status:'',layanan:''},products:[],orders:[],reviews:[],theme:'',brand:''};
+if(!Array.isArray(S.reviews))S.reviews=[];if(!Array.isArray(S.orders))S.orders=[];
+let view='dashboard',range=7,period=7,cat='Semua',statusFilter='Semua',cart={},editId=null,photoData='',reviewStars=5;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
+const rpShort=n=>{n=Number(n||0);if(n>=1e9)return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:1})+' M';if(n>=1e6)return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';if(n>=1e3)return 'Rp'+Math.round(n/1e3)+' rb';return rp(n)};
+const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' gr';
+const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
+const save=()=>{try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function go(v){view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
+function toggleTheme(){const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'light':'dark';S.theme=d?'light':'dark';save()}
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+if(S.brand)applyBrand(S.brand,false);
+function applyBrand(hex,announce=true){const map={'#8f6d12':['#8f6d12','#f3ead0','#fff','Emas Klasik'],'#a85a44':['#a85a44','#f6e3dc','#fff','Rose Gold'],'#9a7b2d':['#9a7b2d','#f3ead0','#fff','Champagne'],'#0a6e52':['#0a6e52','#dcf0e8','#fff','Zamrud'],'#1d4e89':['#1d4e89','#dfeaf6','#fff','Safir'],'#2b2620':['#2b2620','#e8e2d8','#fff','Hitam Elegan']};
+const m=map[hex];if(!m)return;const r=document.documentElement.style;r.setProperty('--brand',m[0]);r.setProperty('--brand-soft',m[1]);r.setProperty('--brand-ink',m[2]);S.brand=hex;save();if(announce){toast('Warna utama diganti ke '+m[3]+'.');render()}}
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function salesDays(n){const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d);
+const os=S.orders.filter(o=>o.status!=='Dibatalkan'&&dayKey(o.iso||o.date)===k);
+out.push({date:d,key:k,omzet:os.reduce((s,o)=>s+Number(o.total||0),0),count:os.length,gram:os.reduce((s,o)=>s+Number(o.gram||0),0)})}return out}
+function statusPill(s){const c=s==='Baru'?'amber':(s==='Disiapkan'||s==='Dikirim')?'blue':s==='Selesai'?'green':s==='Dibatalkan'?'redp':'grey';return `<span class="pill ${c}">${esc(s)}</span>`}
+function render(){
+document.title=(S.toko.nama||'Semar Sakti')+' — Toko Emas Online';
+$('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
+$('avatar').textContent=(S.toko.nama||'S').trim().charAt(0).toUpperCase();
+const baru=S.orders.filter(o=>o.status==='Baru').length;
+const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('${v}')"><span>${ICONS[v]}</span>${l}${v==='pesanan'&&baru?`<span class="badge">${baru}</span>`:''}</button>`;
+$('sidebar').innerHTML=`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+<div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
+<div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
+<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`;
+$('footNote').textContent=`${S.toko.nama} — isi produk, foto, dan stok dari menu Produk. Setelah selesai, unduh data toko di menu Pengaturan supaya bisa dimuat lagi kapan pun.`;
+const cartN=Object.values(cart).reduce((s,q)=>s+q,0);
+$('cartFab').className='cart-fab'+(view==='etalase'&&cartN?' show':'');$('cartCount').textContent=cartN;
+$('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,laporan:vLaporan,etalase:vEtalase,pelanggan:vPelanggan,pengaturan:vPengaturan}[view]();
+}
+function goldStrip(){const today=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
+return `<section class="gold-strip"><div class="panel-head" style="margin:0"><div><h2>Harga Emas Hari Ini</h2>
+<div class="hint">${today} · ${S.hargaDiatur?'perbarui harga tiap pagi di menu Pengaturan':'harga awal — wajib diperbarui di menu Pengaturan sebelum etalase dibuka'}</div></div>
+<button class="btn ghost small" onclick="go('pengaturan')">Ubah Harga</button></div>
+<div class="gold-grid">${['24K','17K','16K','8K'].map(cell).join('')}
+<div class="gold-cell dashed"><div class="lbl">Buyback 24K</div><div class="val num">${rp(S.buyback)}</div><div class="per">per gram · kami beli kembali</div></div></div></section>`}
+function lineChart(days){const max=Math.max(1000000,...days.map(d=>d.omzet));const W=720,H=250,P=46;
+const x=i=>P+i*(W-P*2)/Math.max(1,days.length-1),y=v=>H-34-(v/max)*(H-70);
+const pts=days.map((d,i)=>x(i)+','+y(d.omzet)).join(' ');
+const grid=[.25,.5,.75,1].map(f=>`<line x1="${P}" x2="${W-P}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="2" y="${y(max*f)+4}" font-size="11" fill="var(--muted)">${rpShort(max*f)}</text>`).join('');
+const labels=days.map((d,i)=>(days.length<=7||i%5===0||i===days.length-1)?`<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="var(--muted)">${d.date.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</text>`:'').join('');
+const dots=days.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.omzet)}" r="4" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"><title>${d.date.toLocaleDateString('id-ID')} · ${rp(d.omzet)}</title></circle>`).join('');
+return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik penjualan">${grid}
+<polygon points="${P},${H-34} ${pts} ${W-P},${H-34}" fill="var(--gold)" opacity=".16"/>
+<polyline points="${pts}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round"/>${dots}${labels}</svg>
+<div class="hint"><span style="display:inline-block;width:12px;height:12px;background:var(--gold);border-radius:3px"></span> Omzet &nbsp;·&nbsp; Total ${days.length} hari: <b>${rp(days.reduce((s,d)=>s+d.omzet,0))}</b></div>`}
+function vDashboard(){const days=salesDays(range),today=salesDays(1)[0],yest=salesDays(2)[0];
+const baru=S.orders.filter(o=>o.status==='Baru').length;
+const low=S.products.filter(p=>p.stock<=5),low8=[...S.products].filter(p=>p.stock<=8).sort((a,b)=>a.stock-b.stock);
+const delta=yest.omzet?((today.omzet-yest.omzet)/yest.omzet*100):0;
+const kpi=(l,v,d,bg,fg,ico)=>`<div class="card kpi"><div class="kpi-top">${l}<span class="chip-ico" style="background:${bg};color:${fg}">${ico}</span></div><div class="val num">${v}</div><div class="delta">${d}</div></div>`;
+const top=[...S.products].filter(p=>p.sold>0).sort((a,b)=>b.sold-a.sold).slice(0,5);
+const maxSold=Math.max(1,...top.map(p=>p.sold));
+return goldStrip()+`<div class="kpi-grid">
+${kpi('Omzet Hari Ini',rp(today.omzet),today.omzet?(delta>=0?'▲ ':'▼ ')+Math.abs(delta).toFixed(0)+'% vs kemarin':'belum ada penjualan tercatat hari ini','var(--brand-soft)','var(--brand)','$')}
+${kpi('Pesanan Baru',baru,baru?baru+' pesanan menunggu diproses':'belum ada pesanan baru','var(--amber-soft)','var(--amber)','🧾')}
+${kpi('Emas Terjual Hari Ini',gram(today.gram),today.gram?'dari pesanan hari ini':'belum ada emas terjual hari ini','var(--blue-soft)','var(--blue)','▰')}
+${kpi('Stok Menipis',low.length+' produk',S.products.length?(low.length?'segera tambah stok':'stok aman'):'katalog masih kosong','var(--red-soft)','var(--red)','⚠')}
+</div>
+<div class="grid-2"><section class="card panel"><div class="panel-head"><div><h2>Grafik Penjualan</h2><div class="hint">Omzet per hari</div></div>
+<div class="seg"><button class="${range===7?'active':''}" onclick="range=7;render()">7 hari</button><button class="${range===30?'active':''}" onclick="range=30;render()">30 hari</button></div></div>${lineChart(days)}</section>
+<section class="card panel"><div class="panel-head"><div><h2>Produk Terlaris</h2><div class="hint">Berdasarkan jumlah terjual</div></div></div>
+${top.length?top.map(p=>`<div class="rank-row">${p.img?`<img class="rank-thumb" src="${p.img}">`:'<div class="rank-thumb">◆</div>'}<div style="flex:1"><b>${esc(p.name)}</b><div class="hint">${p.kadar} · ${gram(p.berat)} · ${p.sold} terjual</div><div class="bar"><i style="width:${p.sold/maxSold*100}%"></i></div></div><b class="num">${rpShort(price(p)*p.sold)}</b></div>`).join('')
+:`<div class="empty"><b>Katalog masih kosong</b><p>Tambahkan produk pertama dari menu Produk.</p></div>`}</section></div>
+<div class="grid-2"><section class="card panel"><div class="panel-head"><div><h2>Pesanan Terbaru</h2><div class="hint">Klik pesanan untuk lihat detail</div></div>
+<button class="btn ghost small" onclick="go('pesanan')">Lihat Semua</button></div>${orderTable(S.orders.slice(-5).reverse())}</section>
+<section class="card panel"><div class="panel-head"><div><h2>Stok Menipis</h2><div class="hint">Segera tambah stok sebelum kehabisan</div></div></div>
+${low8.length?low8.map(p=>`<div class="rank-row"><div style="flex:1"><b>${esc(p.name)}</b><div class="hint">${p.kadar} · ${gram(p.berat)}</div></div><span class="${p.stock<=5?'red':''}">Sisa ${p.stock}</span></div>`).join('')
+:`<div class="empty"><b>${S.products.length?'Stok aman':'Katalog masih kosong'}</b><p>${S.products.length?'Tidak ada produk dengan stok menipis.':'Isi produk & stok dari menu Produk.'}</p></div>`}</section></div>`}
+function orderTable(list){if(!list.length)return `<div class="empty"><b>Belum ada pesanan masuk</b><p>Pesanan dari pembeli akan tampil di sini.</p></div>`;
+return `<table><thead><tr><th>Pesanan</th><th>Pembeli</th><th>Produk</th><th>Total</th><th>Status</th></tr></thead><tbody>
+${list.map(o=>`<tr class="clickable" tabindex="0" onclick="orderDetail('${o.id}')" onkeydown="if(event.key==='Enter')orderDetail('${o.id}')">
+<td data-label="Pesanan"><b>${esc(o.id)}</b><br><span class="muted">${esc(o.date)}</span></td>
+<td data-label="Pembeli">${esc(o.buyer)}<br><span class="muted">${esc(o.city||'-')} · ${esc(o.channel||'Etalase')}</span></td>
+<td data-label="Produk">${esc(o.itemsText||'')}</td><td data-label="Total"><b class="num">${rp(o.total)}</b></td>
+<td data-label="Status">${statusPill(o.status)}</td></tr>`).join('')}</tbody></table>`}
+function prodCard(p,admin){const per=admin?`${gram(p.berat)} × ${rp(S.harga[p.kadar])}/gr + ongkos ${rp(p.ongkos)}`:`Harga mengikuti emas ${p.kadar} hari ini`;
+const meta=admin?`Berat ${gram(p.berat)} · ${p.sold||0} terjual · Stok: <span class="${p.stock<=5?'red':''}">${p.stock}</span>`
+:`Berat ${gram(p.berat)} · ${p.stock>0?'Stok '+p.stock:'<span class="red">Stok habis</span>'} · ${p.sold||0} terjual`;
+return `<article class="card prod"><div class="prod-art">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:'<div>Belum ada foto<br><span class="hint">klik Edit untuk unggah foto</span></div>'}
+<span class="kadar-badge">${KADAR_LABEL[p.kadar]}</span></div><div class="prod-body">
+<div class="prod-cat">${esc(p.cat)}</div><div class="prod-name">${esc(p.name)}</div><div class="prod-meta">${meta}</div>
+<div class="prod-price num">${rp(price(p))}</div><div class="prod-per">${per}</div>
+<div class="prod-actions">${admin?`<span class="stepper"><button aria-label="Kurangi stok" onclick="stepStock(${p.id},-1)">−</button><span>${p.stock}</span><button aria-label="Tambah stok" onclick="stepStock(${p.id},1)">+</button></span>
+<button class="btn ghost small" style="margin-left:auto" onclick="openProduct(${p.id})">Edit</button>
+<button class="btn danger small" onclick="delProduct(${p.id})">Hapus</button>`
+:`<button class="btn small" ${p.stock<1?'disabled':''} onclick="addCart(${p.id})">${p.stock<1?'Habis':'+ Keranjang'}</button>`}</div></div></article>`}
+function vProduk(){const cats=['Semua',...new Set(S.products.map(p=>p.cat))];
+return `<div class="toolbar"><div class="search">⌕<input id="qProduk" placeholder="Cari cincin, kalung, gelang…" aria-label="Cari produk" oninput="filterProduk()"></div>
+${cats.map(c=>`<button class="fchip ${cat===c?'active':''}" onclick="cat='${esc(c)}';render()">${esc(c)}</button>`).join('')}
+<button class="btn" onclick="openProduct()">+ Tambah Produk</button></div><div id="produkWrap">${produkGrid('')}</div>`}
+function produkGrid(q){let list=S.products.filter(p=>(cat==='Semua'||p.cat===cat)&&p.name.toLowerCase().includes(q.toLowerCase()));
+if(!S.products.length)return `<div class="card empty" style="padding:52px 24px"><div class="ico">◆</div><h2>Katalog ${esc(S.toko.nama)} masih kosong</h2>
+<p>Tambahkan produk pertama: isi nama, unggah foto produk, pilih kadar, berat, ongkos, dan stok. Harga jual terhitung otomatis dari harga emas hari ini, dan produk langsung tampil di etalase.</p>
+<button class="btn" onclick="openProduct()">+ Tambah Produk Pertama</button></div>`;
+if(!list.length)return `<div class="card empty"><h2>Produk tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p></div>`;
+return `<div class="prod-grid">${list.map(p=>prodCard(p,true)).join('')}</div>`}
+function filterProduk(){$('produkWrap').innerHTML=produkGrid($('qProduk').value)}
+function stepStock(id,d){const p=S.products.find(x=>x.id===id);if(p){p.stock=Math.max(0,p.stock+d);save();render()}}
+function delProduct(id){const p=S.products.find(x=>x.id===id);S.products=S.products.filter(x=>x.id!==id);delete cart[id];save();render();toast(`Produk “${p?p.name:''}” dihapus.`)}
+function openModal(html){$('modal').innerHTML=html;$('overlay').classList.add('show')}
+function closeModal(){$('overlay').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function openProduct(id){editId=id||null;const p=id?S.products.find(x=>x.id===id):null;photoData=p?p.img||'':'';
+openModal(`<h2>${p?'Edit Produk':'Tambah Produk'}</h2><p class="sub">Isi nama, foto, kadar, berat, dan stok produkmu. Harga jual dihitung otomatis: berat × harga per gram kadar + ongkos.</p>
+<div class="field"><label>Nama produk</label><input id="fName" required placeholder="Contoh: Cincin Emas Bunga" value="${p?esc(p.name):''}"></div>
+<div class="field-row"><div class="field"><label>Kategori</label><select id="fCat">${CATS.map(c=>`<option ${p&&p.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+<div class="field"><label>Kadar</label><select id="fKadar" onchange="pricePreview()">${Object.keys(KADAR_LABEL).map(k=>`<option value="${k}" ${(p?p.kadar:'17K')===k?'selected':''}>${KADAR_LABEL[k]}</option>`).join('')}</select></div></div>
+<div class="field-row"><div class="field"><label>Berat (gram)</label><input id="fBerat" type="number" min="0.1" step="0.1" required placeholder="3,2" value="${p?p.berat:''}" oninput="pricePreview()"></div>
+<div class="field"><label>Ongkos (Rp)</label><input id="fOngkos" type="number" min="0" step="10000" value="${p?p.ongkos:200000}" oninput="pricePreview()"></div></div>
+<div class="field"><label>Stok</label><input id="fStok" type="number" min="0" required placeholder="10" value="${p?p.stock:''}"></div>
+<div class="field"><label>Foto produk</label><div class="photo-drop" id="photoDrop">${photoHtml()}
+<div class="hint">Pilih foto produk dari HP / komputer klien. Foto tampil di katalog & etalase.</div>
+<input type="file" accept="image/*" onchange="pickPhoto(this)" style="margin-top:10px"></div></div>
+<div class="price-preview" id="pricePrev"></div>
+<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Batal</button>
+<button class="btn" onclick="saveProduct()">${p?'Simpan Perubahan':'Simpan Produk'}</button></div>`);pricePreview()}
+function photoHtml(){return photoData?`<img src="${photoData}"><br><button class="btn danger small" style="margin:8px 0" onclick="photoData='';$('photoDrop').firstChild.remove();this.remove()">Hapus foto</button>`:'<div style="font-size:30px">🖼</div>'}
+function pickPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();const url=URL.createObjectURL(f);
+img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');
+c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+photoData=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);
+const drop=$('photoDrop');drop.querySelector('img')?.remove();drop.querySelector('.btn.danger')?.remove();
+const im=document.createElement('img');im.src=photoData;drop.prepend(im)};img.src=url}
+function pricePreview(){const b=parseFloat($('fBerat').value),k=$('fKadar').value,o=Number($('fOngkos').value||0);
+$('pricePrev').textContent=b>0?`Harga jual: ${rp(Math.round((b*S.harga[k]+o)/1000)*1000)} (${gram(b)} × ${rp(S.harga[k])}/gr + ongkos ${rp(o)})`:'Harga jual: — isi berat untuk melihat harga'}
+function saveProduct(){const name=$('fName').value.trim(),berat=parseFloat($('fBerat').value),stock=parseInt($('fStok').value);
+if(!name||!(berat>0)||isNaN(stock))return toast('Isi nama, berat, dan stok dulu ya.');
+const data={name,cat:$('fCat').value,kadar:$('fKadar').value,berat,ongkos:Number($('fOngkos').value||0),stock:Math.max(0,stock),img:photoData};
+if(editId){Object.assign(S.products.find(p=>p.id===editId),data);toast(`Produk “${name}” diperbarui.`)}
+else{S.products.push({id:Date.now(),sold:0,...data});toast(`Produk “${name}” ditambahkan ke katalog & etalase.`)}
+save();closeModal();render()}
+function vPesanan(){const stats=['Semua','Baru','Disiapkan','Dikirim','Selesai'];
+return `<div class="toolbar"><div class="search">⌕<input id="qPesanan" placeholder="Cari nomor pesanan / nama pembeli…" oninput="filterPesanan()"></div>
+${stats.map(s=>`<button class="fchip ${statusFilter===s?'active':''}" onclick="statusFilter='${s}';render()">${s} (${s==='Semua'?S.orders.length:S.orders.filter(o=>o.status===s).length})</button>`).join('')}</div>
+<section class="card" style="padding:8px 20px" id="pesananWrap">${pesananList('')}</section>`}
+function pesananList(q){const list=S.orders.filter(o=>(statusFilter==='Semua'||o.status===statusFilter)&&
+(o.id.toLowerCase().includes(q.toLowerCase())||o.buyer.toLowerCase().includes(q.toLowerCase()))).slice().reverse();
+if(!list.length)return S.orders.length?`<div class="empty"><b>Tidak ada pesanan</b><p>Coba ubah kata kunci atau filter status.</p></div>`
+:`<div class="empty"><b>Belum ada pesanan masuk</b><p>Pesanan dari pembeli akan tampil di sini.</p></div>`;
+return orderTable(list)}
+function filterPesanan(){$('pesananWrap').innerHTML=pesananList($('qPesanan').value)}
+function orderDetail(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
+const chain=['Baru','Disiapkan','Dikirim','Selesai'],next=chain[chain.indexOf(o.status)+1];
+openModal(`<h2>Pesanan ${esc(o.id)}</h2><p class="sub">${esc(o.date)} · via ${esc(o.channel||'Etalase')}</p>
+<div class="detail-row"><span>Pembeli</span><b>${esc(o.buyer)}</b></div>
+<div class="detail-row"><span>Kota tujuan</span><b>${esc(o.city||'-')}</b></div>
+<div class="detail-row"><span>Produk</span><b>${esc(o.itemsText||'')}</b></div>
+<div class="detail-row"><span>Total bayar</span><b class="num">${rp(o.total)}</b></div>
+<div class="detail-row"><span>Pengiriman</span><b>Berasuransi · video unboxing</b></div>
+<div class="detail-row"><span>Status</span>${statusPill(o.status)}</div>
+<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Tutup</button>
+${next?`<button class="btn" onclick="advanceOrder('${o.id}')">Ubah ke “${next}”</button>`:''}</div>`)}
+function advanceOrder(id){const o=S.orders.find(x=>x.id===id);const chain=['Baru','Disiapkan','Dikirim','Selesai'];
+o.status=chain[chain.indexOf(o.status)+1]||o.status;save();closeModal();render();toast(`Pesanan ${id} sekarang berstatus ${o.status}.`)}
+function barChart(days){const max=Math.max(1,...days.map(d=>d.omzet));const W=720,H=240,P=20,bw=(W-P*2)/days.length;
+return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Omzet per hari">
+${days.map((d,i)=>{const h=(d.omzet/max)*(H-60);return `<rect x="${P+i*bw+3}" y="${H-34-h}" width="${Math.max(4,bw-6)}" height="${h}" rx="5" fill="var(--brand)" opacity="${i===days.length-1?1:.5}"><title>${d.date.toLocaleDateString('id-ID')} · ${rp(d.omzet)}</title></rect>
+${(days.length<=7||i%5===0||i===days.length-1)?`<text x="${P+i*bw+bw/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="var(--muted)">${d.date.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</text>`:''}`}).join('')}</svg>`}
+function vLaporan(){const days=salesDays(period);const tot=days.reduce((s,d)=>s+d.omzet,0),cnt=days.reduce((s,d)=>s+d.count,0),gr=days.reduce((s,d)=>s+d.gram,0);
+const catMap={};S.orders.filter(o=>o.status!=='Dibatalkan'&&days.some(d=>d.key===dayKey(o.iso||o.date))).forEach(o=>(o.items||[]).forEach(it=>{catMap[it.cat]=(catMap[it.cat]||0)+it.subtotal}));
+const cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+const sum=(l,v,d)=>`<div class="card kpi"><div class="kpi-top">${l}</div><div class="val num">${v}</div><div class="delta">${d}</div></div>`;
+return `<div class="toolbar"><div class="seg"><button class="${period===7?'active':''}" onclick="period=7;render()">7 Hari</button>
+<button class="${period===30?'active':''}" onclick="period=30;render()">30 Hari</button></div>
+<button class="btn" style="margin-left:auto" onclick="downloadCsv()">⬇ Download CSV</button></div>
+<div class="kpi-grid report-grid">
+${sum('Total Omzet',rp(tot),'Rata-rata '+rp(tot/period)+' / hari')}
+${sum('Total Pesanan',cnt+' pesanan','Rata-rata transaksi '+rp(cnt?tot/cnt:0))}
+${sum('Emas Terjual',gram(gr),'Rata-rata '+gram(gr/period)+' / hari')}</div>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Omzet per Hari</h2>
+<div class="hint">${days[0].date.toLocaleDateString('id-ID',{day:'numeric',month:'long'})} – ${days[days.length-1].date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} · ${period} hari terakhir</div></div></div>${barChart(days)}</section>
+<div class="grid-2"><section class="card panel"><div class="panel-head"><div><h2>Rincian Harian</h2><div class="hint">Omzet, pesanan & gram terjual</div></div></div>
+<table><thead><tr><th>Tanggal</th><th>Omzet</th><th>Pesanan</th><th>Terjual</th></tr></thead><tbody>
+${[...days].reverse().map(d=>`<tr><td data-label="Tanggal">${d.date.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</td>
+<td data-label="Omzet" class="num">${rp(d.omzet)}</td><td data-label="Pesanan">${d.count}</td><td data-label="Terjual">${gram(d.gram)}</td></tr>`).join('')}</tbody></table></section>
+<section class="card panel"><div class="panel-head"><div><h2>Penjualan per Kategori</h2><div class="hint">Kontribusi omzet tiap kategori</div></div></div>
+${cats.length?cats.map(([c,v])=>`<div class="rank-row"><div style="flex:1"><b>${esc(c)}</b><div class="bar"><i style="width:${tot?v/tot*100:0}%"></i></div></div><span class="num">${rpShort(v)} · ${tot?Math.round(v/tot*100):0}%</span></div>`).join('')
+:`<div class="empty"><b>Belum ada data kategori</b><p>Terisi setelah katalog & penjualan berjalan.</p></div>`}</section></div>`}
+function downloadCsv(){const days=salesDays(period);
+const rows=[['Tanggal','Omzet (Rp)','Jumlah Pesanan','Emas Terjual (gram)'],...days.map(d=>[d.key,d.omzet,d.count,Number(d.gram.toFixed(2))])];
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+a.download=`laporan-penjualan-emas-${period}-hari.csv`;a.click();toast(`Laporan ${period} hari diunduh sebagai CSV — bisa dibuka di Excel.`)}
+function starsView(n){return `<span class="stars-view" aria-label="${n} dari 5 bintang">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`}
+function vEtalase(){const t=S.toko;const sub=[t.tagline,t.kota,t.jam].filter(Boolean).join(' · ');
+const trust=(t.layanan||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+const icons=['🛡','⇄','📦'];
+const avg=S.reviews.length?S.reviews.reduce((s,r)=>s+r.stars,0)/S.reviews.length:0;
+return `<section class="card shop-head"><div class="shop-tile">${esc((t.nama||'S').charAt(0).toUpperCase())}</div>
+<div style="flex:1;min-width:220px"><h2 style="font-size:1.45rem">${esc(t.nama)}</h2><div class="muted">${esc(sub)}</div>
+<div style="margin-top:6px;color:var(--brand);font-weight:600">${S.hargaDiatur?`Harga emas 24K hari ini <b>${rp(S.harga['24K'])}/gram</b> · Buyback <b>${rp(S.buyback)}/gram</b>`
+:'Harga emas hari ini belum diperbarui toko — harga produk mengikuti harga awal, konfirmasi dulu sebelum membeli.'}</div></div>
+${t.status?`<span class="pill ${t.status==='Toko Buka'?'green':'redp'}">${esc(t.status)}</span>`:''}</section>
+${trust.length?`<div class="trust-grid">${trust.map((line,i)=>{const[a,b]=line.split(' — ');return `<div class="card panel" style="display:flex;gap:12px">
+<span class="chip-ico" style="background:var(--brand-soft)">${icons[i]}</span><div><b>${esc(a)}</b><div class="hint">${esc(b||'')}</div></div></div>`}).join('')}</div>`:''}
+${S.products.length?`<div class="prod-grid">${S.products.map(p=>prodCard(p,false)).join('')}</div>`
+:`<div class="card empty"><div class="ico">🏬</div><h2>Etalase belum diisi</h2>
+<p>Produk yang ditambahkan dari menu Produk — lengkap dengan foto dan stoknya — akan tampil di sini untuk pembeli.</p>
+<button class="btn" onclick="go('produk')">Isi Produk Sekarang</button></div>`}
+<section class="card panel" style="margin-top:16px"><div class="panel-head"><div><h2>Ulasan Pelanggan</h2>
+<div class="hint">${S.reviews.length?`${starsView(Math.round(avg))} ${avg.toLocaleString('id-ID',{maximumFractionDigits:1})} dari 5 · ${S.reviews.length} ulasan`:'Belum ada ulasan — jadilah yang pertama memberi ulasan.'}</div></div></div>
+<div class="field"><label>Bintang</label><div class="stars" id="reviewStars">${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${n<=reviewStars?'on':''}" aria-label="${n} bintang" onclick="setReviewStars(${n})">★</button>`).join('')}</div></div>
+<div class="field-row"><div class="field"><label>Nama</label><input id="rName" placeholder="Nama kamu"></div>
+<div class="field"><label>Ulasan</label><input id="rText" placeholder="Tulis pengalaman belanja di sini…"></div></div>
+<button class="btn" onclick="submitReview()">Kirim Ulasan</button>
+<div style="margin-top:10px">${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review">
+<div class="review-head"><b>${esc(r.name)}</b><span>${starsView(r.stars)} <span class="muted" style="font-size:.82rem">${esc(r.date)}</span></span></div>
+<p>${esc(r.text)}</p></div>`).join(''):`<div class="empty"><b>Belum ada ulasan</b><p>Ulasan pembeli akan tampil di sini.</p></div>`}</div></section>`}
+function setReviewStars(n){reviewStars=n;document.querySelectorAll('#reviewStars .star-btn').forEach((b,i)=>b.classList.toggle('on',i<n))}
+function submitReview(){const name=$('rName').value.trim(),text=$('rText').value.trim();
+if(!name||!text)return toast('Isi nama dan ulasan dulu ya.');
+S.reviews.push({id:Date.now(),name,text,stars:reviewStars,date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})});
+save();render();toast('Makasih! Ulasan kamu sudah tampil.')}
+function delReview(id){S.reviews=S.reviews.filter(r=>r.id!==id);save();render();toast('Ulasan dihapus.')}
+function addCart(id){const p=S.products.find(x=>x.id===id);cart[id]=(cart[id]||0)+1;render();toast(`“${p.name}” masuk keranjang.`)}
+function openCart(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
+const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
+openModal(`<h2>Keranjang Belanja</h2><p class="sub">${items.length} jenis produk · harga emas hari ini</p>
+${items.map(x=>`<div class="detail-row"><span>${esc(x.p.name)} ${x.p.kadar} · ${gram(x.p.berat)} ×${x.q}</span><b class="num">${rp(price(x.p)*x.q)}</b></div>`).join('')}
+<div class="detail-row"><span>Total</span><b class="num">${rp(total)}</b></div>
+<div class="field-row" style="margin-top:14px"><div class="field"><label>Nama pembeli</label><input id="cName" placeholder="Nama kamu"></div>
+<div class="field"><label>Kota tujuan</label><input id="cCity" placeholder="Kota"></div></div>
+<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Lanjut Belanja</button>
+<button class="btn" onclick="copyOrder()">Salin Pesanan untuk WhatsApp</button></div>`)}
+async function copyOrder(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
+const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
+const text=`Halo ${S.toko.nama}, saya mau pesan:\n`+items.map(x=>`- ${x.p.name} (${KADAR_LABEL[x.p.kadar]}, ${gram(x.p.berat)}) ×${x.q} = ${rp(price(x.p)*x.q)}`).join('\n')
++`\nTotal: ${rp(total)}\nMohon info ketersediaan & cara pembayarannya. Terima kasih!`;
+try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+const buyer=($('cName')?.value||'').trim(),city=($('cCity')?.value||'').trim();
+if(buyer){const now=new Date();
+S.orders.push({id:'SS-'+now.getTime().toString().slice(-6),iso:now.toISOString(),
+date:now.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),buyer,city,channel:'Etalase',
+items:items.map(x=>({name:x.p.name,cat:x.p.cat,qty:x.q,subtotal:price(x.p)*x.q})),
+itemsText:items.map(x=>`${x.p.name} ×${x.q}`).join(', '),total,
+gram:items.reduce((s,x)=>s+Number(x.p.berat)*x.q,0),status:'Baru'});
+items.forEach(x=>{x.p.stock=Math.max(0,x.p.stock-x.q);x.p.sold=(x.p.sold||0)+x.q});cart={};save()}
+closeModal();render();toast('Pesanan tersalin — tinggal tempel di WhatsApp toko.')}
+function vPelanggan(){return `<div class="toolbar"><div class="search">⌕<input id="qPelanggan" placeholder="Cari nama pelanggan…" oninput="filterPelanggan()"></div></div>
+<section class="card" style="padding:8px 20px" id="pelangganWrap">${pelangganList('')}</section>`}
+function pelangganList(q){const map={};S.orders.forEach(o=>{const m=map[o.buyer]||(map[o.buyer]={name:o.buyer,city:o.city,count:0,total:0,last:o.date});
+m.count++;m.total+=Number(o.total||0);m.last=o.date;if(o.city)m.city=o.city});
+let list=Object.values(map).filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.total-a.total);
+if(!list.length)return Object.keys(map).length?`<div class="empty"><b>Pelanggan tidak ditemukan</b><p>Coba nama lain.</p></div>`
+:`<div class="empty"><b>Belum ada pelanggan</b><p>Pembeli pertama akan tercatat di sini.</p></div>`;
+return `<table><thead><tr><th>Pelanggan</th><th>Kota</th><th>Pesanan</th><th>Total Belanja</th><th>Terakhir</th></tr></thead><tbody>
+${list.map(c=>`<tr><td data-label="Pelanggan"><b>${esc(c.name)}</b></td><td data-label="Kota">${esc(c.city||'-')}</td>
+<td data-label="Pesanan">${c.count}×</td><td data-label="Total Belanja" class="num">${rp(c.total)}</td><td data-label="Terakhir">${esc(c.last)}</td></tr>`).join('')}</tbody></table>`}
+function filterPelanggan(){$('pelangganWrap').innerHTML=pelangganList($('qPelanggan').value)}
+function vPengaturan(){const t=S.toko;const sw=[['#8f6d12','Emas Klasik'],['#a85a44','Rose Gold'],['#9a7b2d','Champagne'],['#0a6e52','Zamrud'],['#1d4e89','Safir'],['#2b2620','Hitam Elegan']];
+return `<div class="grid-2"><div>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Harga Emas per Gram</h2>
+<div class="hint">Ubah di sini, semua harga produk langsung menyesuaikan</div></div></div>
+<div class="field-row">${['24K','17K','16K','8K'].map(k=>`<div class="field"><label>${KADAR_LABEL[k]} (Rp/gram)</label>
+<input id="h_${k}" type="number" min="0" step="5000" value="${S.harga[k]}"></div>`).join('')}</div>
+<div class="field"><label>Harga buyback 24K (Rp/gram)</label><input id="h_buyback" type="number" min="0" step="5000" value="${S.buyback}"></div>
+<button class="btn" onclick="saveHarga()">Simpan Harga Emas</button></section>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Profil Toko</h2>
+<div class="hint">Nama ini tampil di sidebar & etalase</div></div></div>
+<div class="field"><label>Nama toko</label><input id="tNama" value="${esc(t.nama)}"></div>
+<div class="field"><label>Tagline</label><input id="tTagline" value="${esc(t.tagline)}"></div>
+<div class="field-row"><div class="field"><label>Kota toko</label><input id="tKota" placeholder="Contoh: Bandung" value="${esc(t.kota)}"></div>
+<div class="field"><label>Jam operasional</label><input id="tJam" placeholder="Contoh: Setiap hari 09.00–20.00" value="${esc(t.jam)}"></div></div>
+<div class="field"><label>Status toko di etalase</label><select id="tStatus">
+<option value="" ${!t.status?'selected':''}>Tidak ditampilkan</option>
+<option ${t.status==='Toko Buka'?'selected':''}>Toko Buka</option>
+<option ${t.status==='Toko Tutup'?'selected':''}>Toko Tutup</option></select></div>
+<div class="field"><label>Layanan toko di etalase (satu per baris)</label>
+<textarea id="tLayanan" rows="3" placeholder="Sertifikat & nota resmi — Setiap pembelian disertai nota dan sertifikat kadar.&#10;Pengiriman berasuransi — Paket diasuransikan penuh sampai tujuan.">${esc(t.layanan)}</textarea></div>
+<button class="btn" onclick="saveProfil()">Simpan Perubahan</button></section>
+<section class="card panel"><div class="panel-head"><div><h2>Ulasan Pelanggan</h2>
+<div class="hint">Admin bisa menghapus ulasan yang tidak pantas</div></div></div>
+${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review"><div class="review-head"><b>${esc(r.name)}</b>
+<span>${starsView(r.stars)}</span></div><p>${esc(r.text)}</p>
+<button class="btn danger small" style="margin-top:8px" onclick="delReview(${r.id})">Hapus Ulasan</button></div>`).join('')
+:`<div class="empty"><b>Belum ada ulasan</b><p>Ulasan dari etalase akan tampil di sini.</p></div>`}</section></div>
+<div><section class="card panel" style="margin-bottom:16px;align-self:start"><div class="panel-head"><div><h2>Warna Utama</h2>
+<div class="hint">Sesuaikan dengan identitas brand tokomu</div></div></div>
+<div class="swatches">${sw.map(([hex,name])=>`<button class="swatch ${(S.brand||'#8f6d12')===hex?'active':''}" style="background:${hex}" title="${name}" aria-label="${name}" onclick="applyBrand('${hex}')"></button>`).join('')}</div></section>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Data Toko</h2>
+<div class="hint">Unduh katalog, foto, stok & harga emas jadi satu file. Muat file itu untuk mengembalikan isianmu.</div></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Unduh Data Toko</button>
+<label class="btn ghost" style="margin:0">Muat Data Toko<input type="file" accept=".json" class="hide" onchange="importData(this)"></label></div></section>
+<section class="card panel"><div class="panel-head"><div><h2>Mode Tampilan</h2><div class="hint">Terang atau gelap</div></div></div>
+<div class="seg"><button class="${document.documentElement.dataset.theme!=='dark'?'active':''}" onclick="setTheme('light')">Terang</button>
+<button class="${document.documentElement.dataset.theme==='dark'?'active':''}" onclick="setTheme('dark')">Gelap</button></div></section></div></div>`}
+function setTheme(m){document.documentElement.dataset.theme=m;S.theme=m;save();render()}
+function saveHarga(){['24K','17K','16K','8K'].forEach(k=>{const v=Number($('h_'+k).value);if(v>0)S.harga[k]=v});
+const bb=Number($('h_buyback').value);if(bb>0)S.buyback=bb;S.hargaDiatur=true;save();render();
+toast('Harga emas diperbarui — semua harga produk sudah menyesuaikan.')}
+function saveProfil(){S.toko={nama:$('tNama').value.trim()||'Semar Sakti',tagline:$('tTagline').value.trim(),
+kota:$('tKota').value.trim(),jam:$('tJam').value.trim(),status:$('tStatus').value,layanan:$('tLayanan').value};
+save();render();toast(`Profil toko “${S.toko.nama}” tersimpan.`)}
+function exportData(){const data={toko:S.toko,hargaEmas:S.harga,buyback:S.buyback,hargaDiatur:S.hargaDiatur,produk:S.products,ulasan:S.reviews};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+a.download='data-toko-semar-sakti.json';a.click();toast('Data toko terunduh — simpan file ini untuk memuat katalog lagi.')}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.produk))throw 0;
+S.products=d.produk.filter(p=>p&&p.name).map(p=>({id:Number(p.id)||Date.now()+Math.random(),name:String(p.name),cat:CATS.includes(p.cat)?p.cat:'Cincin',
+kadar:KADAR_LABEL[p.kadar]?p.kadar:'17K',berat:Number(p.berat)||0,ongkos:Number(p.ongkos)||0,stock:Math.max(0,parseInt(p.stock)||0),
+sold:parseInt(p.sold)||0,img:/^data:image\//.test(p.img||'')?p.img:''}));
+if(d.toko)S.toko={...S.toko,...d.toko};if(d.hargaEmas)S.harga={...S.harga,...d.hargaEmas};
+if(d.buyback)S.buyback=Number(d.buyback);S.hargaDiatur=!!d.hargaDiatur;
+if(Array.isArray(d.ulasan))S.reviews=d.ulasan.filter(x=>x&&x.name&&x.text).map(x=>({id:Number(x.id)||Date.now(),name:String(x.name),text:String(x.text),stars:Math.min(5,Math.max(1,parseInt(x.stars)||5)),date:String(x.date||'')}));
+save();render();toast(`Data toko dimuat: ${S.products.length} produk siap di katalog & etalase.`)}
+catch(e){toast('File data tidak valid, pilih file hasil Unduh Data Toko.')}};r.readAsText(f)}
 render();
-</script></body></html>
+</script>
+</body>
+</html>
