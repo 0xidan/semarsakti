@@ -1,1 +1,25 @@
-{"cleanUrls":true,"trailingSlash":false,"rewrites":[{"source":"/owner","destination":"/index.html"},{"source":"/owner.html","destination":"/index.html"}]}
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/owner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/owner.html",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    }
+  ]
+}

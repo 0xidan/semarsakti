@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Semar Sakti — Toko Emas Online</title>
+<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="public-etalase-v3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,sele
 .app{display:grid;grid-template-columns:248px 1fr;min-height:100dvh}
 .app.public{grid-template-columns:1fr}.app.public .sidebar{display:none!important}
 .app.public main{padding-bottom:48px}.app.public .topbar{justify-content:flex-end;margin-bottom:14px}
-.app.public .top-title,.app.public .avatar,.app.public #themeBtn,.app.public #exportBtn{display:none!important}
+.app.public .topbar{display:none!important}
 #ownerBtn.small-owner{padding:7px 12px;min-height:36px;font-size:.82rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 body.public .cart-fab{bottom:18px}body.public .toast{bottom:24px}
 .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
@@ -154,7 +154,7 @@ const ADMIN_VIEWS=['dashboard','produk','pesanan','laporan','pelanggan','pengatu
 const OWNER_MODE=new URLSearchParams(location.search).get('owner')==='1'||/(^|\/)owner(\.html)?$/.test(location.pathname);
 let ownerLogged=false,pendingView='dashboard';
 try{ownerLogged=OWNER_MODE&&sessionStorage.getItem('semarsakti_owner_session')==='1'}catch(e){}
-if(OWNER_MODE&&ownerLogged)view='dashboard';
+if(!OWNER_MODE){view='etalase';ownerLogged=false} else if(ownerLogged)view='dashboard';
 const ownerRecord=()=>{try{return JSON.parse(localStorage.getItem('semarsakti_owner_v1'))}catch(e){return null}};
 async function hashPw(pw,salt){const data=new TextEncoder().encode(salt+':'+pw);
 if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',data);
