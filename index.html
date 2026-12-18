@@ -1,0 +1,83 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semar Sakti — Toko Emas & Perhiasan</title>
+<style>
+:root{--bg:#0d0b08;--card:#1a160f;--gold:#d4af37;--txt:#f5ecd7;--mut:#b8a888;--line:#3a2f1d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px;text-align:center;border-bottom:1px solid var(--line)}h1{color:var(--gold);margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}button{background:var(--gold);border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}main{max-width:1100px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:8px;background:#000}.price{color:var(--gold);font-weight:800;font-size:18px}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--txt)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}.hide{display:none}.mut{color:var(--mut)}
+</style></head><body>
+<header><h1>✦ SEMAR SAKTI ✦</h1><p class="mut">Toko Emas & Perhiasan</p><div id="harga"></div></header>
+<nav>
+<button onclick="show('etalase')">Etalase</button><button class="ghost" onclick="show('keranjang')">Keranjang (<span id="cartn">0</span>)</button>
+<button class="ghost" onclick="adminGate()">Admin</button></nav>
+<main>
+<section id="etalase"><input id="q" placeholder="Cari cincin, kalung, gelang..." oninput="render()"><div class="grid" id="products"></div>
+<p class="mut" id="empty">Produk belum diisi. Admin login untuk tambah produk, foto, dan stok.</p></section>
+
+<section id="keranjang" class="hide"><h2>Keranjang</h2><div id="cart"></div>
+<input id="cname" placeholder="Nama pembeli"><input id="cphone" placeholder="No WhatsApp pembeli">
+<button onclick="checkout()">Checkout / Pesan</button></section>
+
+<section id="admin" class="hide"><h2>Dashboard Admin</h2><div id="dash"></div>
+<h3>Harga Emas Hari Ini (Rp/gram)</h3>
+<label>24K <input id="h24" type="number"></label><label>17K <input id="h17" type="number"></label>
+<label>16K <input id="h16" type="number"></label><label>8K <input id="h8" type="number"></label>
+<label>Buyback <input id="hbb" type="number"></label><label>No WA Toko <input id="wa" placeholder="628..."></label>
+<button onclick="saveSettings()">Simpan Harga & Pengaturan</button>
+<h3>Tambah / Edit Produk</h3>
+<input id="pname" placeholder="Nama produk"><select id="pcat"><option>Cincin</option><option>Kalung</option><option>Gelang</option><option>Anting</option><option>Liontin</option><option>Emas Batangan</option></select>
+<select id="pkarat"><option>24K</option><option>17K</option><option>16K</option><option>8K</option></select>
+<input id="pweight" type="number" step="0.01" placeholder="Berat gram"><input id="pcost" type="number" placeholder="Ongkos Rp">
+<input id="pstock" type="number" placeholder="Stok"><input id="pphoto" type="file" accept="image/*">
+<button onclick="saveProduct()">Simpan Produk</button><div id="plist"></div>
+<h3>Pesanan</h3><div id="orders"></div>
+<h3>Laporan Penjualan</h3><button onclick="csv()">Download CSV Laporan</button>
+<h3>Pelanggan</h3><div id="customers"></div>
+<h3>Database Supabase (opsional)</h3><p class="mut">Isi URL + anon key Supabase di config.js untuk data bersama semua pengunjung. Tanpa itu data tersimpan di browser ini.</p>
+</section></main>
+<script src="config.js"></script>
+<script>
+const KEY='semarsakti_v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"orders":[],"settings":{"24K":0,"17K":0,"16K":0,"8K":0,"buyback":0,"wa":""},"adminPass":""}');
+let cart=[];const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const price=p=>Math.round(p.weight*(db.settings[p.karat]||0)+Number(p.cost||0));
+function show(id){['etalase','keranjang','admin'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));render()}
+function adminGate(){if(!db.adminPass){let p=prompt('Buat password admin pertama:');if(!p)return;db.adminPass=p;save();alert('Password admin dibuat. Simpan baik-baik.');}
+else if(prompt('Password admin:')!==db.adminPass)return alert('Password salah');show('admin')}
+function render(){document.getElementById('harga').innerHTML=['24K','17K','16K','8K'].map(k=>`${k}: <b>${rp(db.settings[k])}</b>`).join(' · ')+` · Buyback: <b>${rp(db.settings.buyback)}</b>`;
+let q=(document.getElementById('q').value||'').toLowerCase();
+let list=db.products.filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById('empty').style.display=list.length?'none':'block';
+document.getElementById('products').innerHTML=list.map(p=>`<div class="card">${p.photo?`<img src="${p.photo}">`:''}<h3>${p.name}</h3><p class="mut">${p.cat} · ${p.karat} · ${p.weight} gram · stok ${p.stock}</p><p class="price">${rp(price(p))}</p><button onclick="addCart(${p.id})" ${p.stock<1?'disabled':''}>${p.stock<1?'Stok habis':'Masuk Keranjang'}</button></div>`).join('');
+document.getElementById('cartn').textContent=cart.length;
+document.getElementById('cart').innerHTML=cart.map((p,i)=>`<p>${p.name} — ${rp(price(p))} <button class="ghost" onclick="cart.splice(${i},1);render()">Hapus</button></p>`).join('')+`<p><b>Total ${rp(cart.reduce((s,p)=>s+price(p),0))}</b></p>`;
+let done=db.orders.filter(o=>o.status==='Selesai');
+document.getElementById('dash').innerHTML=`<div class="grid"><div class="card">Omzet selesai<br><b>${rp(done.reduce((s,o)=>s+o.total,0))}</b></div><div class="card">Pesanan<br><b>${db.orders.length}</b></div><div class="card">Produk<br><b>${db.products.length}</b></div><div class="card">Gram terjual<br><b>${done.reduce((s,o)=>s+o.items.reduce((a,i)=>a+Number(i.weight||0),0),0)}</b></div></div>`;
+['24K','17K','16K','8K'].forEach(k=>document.getElementById('h'+k.slice(0,-1)).value=db.settings[k]||'');
+document.getElementById('hbb').value=db.settings.buyback||'';document.getElementById('wa').value=db.settings.wa||'';
+document.getElementById('plist').innerHTML=db.products.map(p=>`<p>${p.name} · stok ${p.stock} · ${rp(price(p))} <button class="ghost" onclick="db.products=db.products.filter(x=>x.id!=${p.id});save()">Hapus</button></p>`).join('');
+document.getElementById('orders').innerHTML='<table><tr><th>Tanggal</th><th>Pembeli</th><th>Total</th><th>Status</th></tr>'+db.orders.map((o,i)=>`<tr><td>${o.date}</td><td>${o.name} ${o.phone}</td><td>${rp(o.total)}</td><td><select onchange="setStatus(${i},this.value)">${['Baru','Diproses','Selesai','Batal'].map(s=>`<option ${o.status==s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')+'</table>';
+let cust={};db.orders.forEach(o=>cust[o.phone||o.name]=o.name);
+document.getElementById('customers').innerHTML=Object.entries(cust).map(([k,v])=>`<p>${v} — ${k}</p>`).join('')||'<p class="mut">Belum ada pelanggan.</p>';}
+function addCart(id){cart.push(db.products.find(p=>p.id==id));render();alert('Masuk keranjang')}
+function checkout(){if(!cart.length)return alert('Keranjang kosong');let name=document.getElementById('cname').value,phone=document.getElementById('cphone').value;
+if(!name||!phone)return alert('Isi nama + WhatsApp');
+cart.forEach(p=>{let x=db.products.find(y=>y.id==p.id);if(x&&x.stock>0)x.stock--});
+let o={date:new Date().toLocaleString('id-ID'),name,phone,items:cart,total:cart.reduce((s,p)=>s+price(p),0),status:'Baru'};db.orders.push(o);cart=[];save();
+if(db.settings.wa)window.open('https://wa.me/'+db.settings.wa+'?text='+encodeURIComponent('Halo Semar Sakti, saya '+name+' pesan total '+rp(o.total)));
+alert('Pesanan masuk. Terima kasih!');show('etalase')}
+function setStatus(i,s){db.orders[i].status=s;save()}
+function saveSettings(){['24K','17K','16K','8K'].forEach(k=>db.settings[k]=Number(document.getElementById('h'+k.slice(0,-1)).value||0));
+db.settings.buyback=Number(document.getElementById('hbb').value||0);db.settings.wa=document.getElementById('wa').value.replace(/\D/g,'');save();alert('Tersimpan')}
+function saveProduct(){let f=document.getElementById('pphoto').files[0];let add=photo=>{db.products.push({id:Date.now(),name:document.getElementById('pname').value,cat:document.getElementById('pcat').value,karat:document.getElementById('pkarat').value,weight:Number(document.getElementById('pweight').value||0),cost:Number(document.getElementById('pcost').value||0),stock:Number(document.getElementById('pstock').value||0),photo});save();alert('Produk tampil di etalase')};
+if(!document.getElementById('pname').value)return alert('Nama produk kosong');
+if(f){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(f)}else add('')}
+function csv(){let rows=[['Tanggal','Pembeli','WhatsApp','Total','Status'],...db.orders.map(o=>[o.date,o.name,o.phone,o.total,o.status])];
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='laporan-semarsakti.csv';a.click()}
+render();
+</script></body></html>
