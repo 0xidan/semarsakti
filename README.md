@@ -6,10 +6,11 @@ laporan omzet/pesanan/gram + CSV, produk/foto/stok diisi klien, keranjang salin
 WhatsApp, pelanggan, ulasan pelanggan (form bintang/nama/ulasan di etalase,
 admin hapus ulasan di Pengaturan). Login owner: link publik
 https://semarsakti.vercel.app hanya menampilkan etalase, keranjang/beli, dan
-ulasan — sidebar admin disembunyikan total, hanya ada tombol kecil Login Owner.
-Menu Dashboard/Produk/Pesanan/Laporan/Pelanggan/Pengaturan baru muncul setelah
-login password owner (password pertama dibuat owner lewat tombol
-Login Owner, bisa diganti di Pengaturan, ada tombol Keluar). Footer alamat/kontak belum ditambah,
+ulasan — tanpa sidebar admin dan tanpa tombol login sama sekali.
+Link owner terpisah: https://semarsakti.vercel.app/?owner=1 (atau /owner.html)
+membuka login password owner; setelah login menu
+Dashboard/Produk/Pesanan/Laporan/Pelanggan/Pengaturan muncul (password pertama
+dibuat owner di link owner, bisa diganti di Pengaturan, ada tombol Keluar). Footer alamat/kontak belum ditambah,
 menunggu detail dari pemilik toko.
 
 ## Deploy Vercel gratis

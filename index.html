@@ -121,7 +121,7 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 <main>
 <div class="topbar"><div class="top-title"><h1 id="pageTitle">Etalase</h1><p id="pageSub"></p></div>
 <div class="top-actions"><button class="btn ghost" id="exportBtn" style="display:none" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
-<button class="btn small-owner" id="ownerBtn" onclick="ownerTopAction()">🔒 Login Owner</button>
+<button class="btn small-owner" id="ownerBtn" style="display:none" onclick="ownerTopAction()">🔒 Login Owner</button>
 <button class="icon-btn" id="themeBtn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
 <div class="avatar" id="avatar">S</div></div></div>
 <div id="views"></div>
@@ -151,8 +151,10 @@ const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maxim
 const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
 const save=()=>{try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}};
 const ADMIN_VIEWS=['dashboard','produk','pesanan','laporan','pelanggan','pengaturan'];
+const OWNER_MODE=new URLSearchParams(location.search).get('owner')==='1'||/(^|\/)owner(\.html)?$/.test(location.pathname);
 let ownerLogged=false,pendingView='dashboard';
-try{ownerLogged=sessionStorage.getItem('semarsakti_owner_session')==='1'}catch(e){}
+try{ownerLogged=OWNER_MODE&&sessionStorage.getItem('semarsakti_owner_session')==='1'}catch(e){}
+if(OWNER_MODE&&ownerLogged)view='dashboard';
 const ownerRecord=()=>{try{return JSON.parse(localStorage.getItem('semarsakti_owner_v1'))}catch(e){return null}};
 async function hashPw(pw,salt){const data=new TextEncoder().encode(salt+':'+pw);
 if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',data);
@@ -160,11 +162,11 @@ return 'sha256:'+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0'))
 let h1=0x811c9dc5,h2=0x01000193;for(let r=0;r<5000;r++)for(const b of data){h1=Math.imul(h1^b,0x01000193)>>>0;h2=Math.imul(h2+b+r,0x85ebca6b)>>>0}
 return 'fallback:'+h1.toString(16)+h2.toString(16)}
 function setOwnerSession(){ownerLogged=true;try{sessionStorage.setItem('semarsakti_owner_session','1')}catch(e){}}
-function requireOwner(){if(ownerLogged)return true;openOwnerLogin(view);return false}
+function requireOwner(){if(!OWNER_MODE)return false;if(ownerLogged)return true;openOwnerLogin(view);return false}
 function ownerTopAction(){if(ownerLogged)logoutOwner();else openOwnerLogin('dashboard')}
 function logoutOwner(){ownerLogged=false;try{sessionStorage.removeItem('semarsakti_owner_session')}catch(e){}
 view='etalase';closeModal();render();toast('Sudah keluar. Menu admin terkunci lagi.')}
-function openOwnerLogin(target){pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
+function openOwnerLogin(target){if(!OWNER_MODE)return;pendingView=ADMIN_VIEWS.includes(target)?target:'dashboard';
 if(ownerLogged){go(pendingView);return}
 const rec=ownerRecord();
 if(!rec){openModal(`<h2>🔒 Buat Password Owner</h2><p class="sub">Password pertama untuk pemilik ${esc(S.toko.nama)}. Setelah dibuat, menu Dashboard, Produk, Pesanan, Laporan, Pelanggan & Pengaturan hanya bisa dibuka dengan password ini. Etalase & ulasan tetap publik untuk pembeli.</p>
@@ -224,6 +226,7 @@ const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('$
 $('app').classList.toggle('public',!ownerLogged);
 document.body.classList.toggle('public',!ownerLogged);
 $('exportBtn').style.display=ownerLogged?'':'none';
+$('ownerBtn').style.display=OWNER_MODE?'':'none';
 $('ownerBtn').className=ownerLogged?'btn':'btn small-owner';
 $('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 Login Owner';
 $('sidebar').innerHTML=!ownerLogged?'':`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
@@ -240,7 +243,7 @@ $('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,lapor
 function goldStrip(){const today=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
 return `<section class="gold-strip"><div class="panel-head" style="margin:0"><div><h2>Harga Emas Hari Ini</h2>
-<div class="hint">${today} · ${S.hargaDiatur?'perbarui harga tiap pagi di menu Pengaturan':'harga awal — wajib diperbarui di menu Pengaturan sebelum etalase dibuka'}</div></div>
+<div class="hint">${today} · ${ownerLogged?(S.hargaDiatur?'perbarui harga tiap pagi di menu Pengaturan':'harga awal — wajib diperbarui di menu Pengaturan sebelum etalase dibuka'):'harga per gram hari ini'}</div></div>
 ${ownerLogged?`<button class="btn ghost small" onclick="go('pengaturan')">Ubah Harga</button>`:''}</div>
 <div class="gold-grid">${['24K','17K','16K','8K'].map(cell).join('')}
 <div class="gold-cell dashed"><div class="lbl">Buyback 24K</div><div class="val num">${rp(S.buyback)}</div><div class="per">per gram · kami beli kembali</div></div></div></section>`}
@@ -521,6 +524,7 @@ if(Array.isArray(d.ulasan))S.reviews=d.ulasan.filter(x=>x&&x.name&&x.text).map(x
 save();render();toast(`Data toko dimuat: ${S.products.length} produk siap di katalog & etalase.`)}
 catch(e){toast('File data tidak valid, pilih file hasil Unduh Data Toko.')}};r.readAsText(f)}
 render();
+if(OWNER_MODE&&!ownerLogged)openOwnerLogin('dashboard');
 </script>
 </body>
 </html>

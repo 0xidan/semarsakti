@@ -1,1 +1,1 @@
-{"cleanUrls":true,"trailingSlash":false}
+{"cleanUrls":true,"trailingSlash":false,"rewrites":[{"source":"/owner","destination":"/index.html"},{"source":"/owner.html","destination":"/index.html"}]}
