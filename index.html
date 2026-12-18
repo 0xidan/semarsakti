@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="mobile-first-v5">
+<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="mobile-vertical-v6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f6f4ef;--surface:#fff;--surface2:#efe9db;--ink:#211a0e;--muted:#75694f;--line:#e4dcc8;--brand:#8f6d12;--brand-ink:#fff;--brand-soft:#f3ead0;--gold:#c9a227;--gold-soft:#f7efd6;--amber:#b96a06;--amber-soft:#fbeed3;--red:#c0392b;--red-soft:#fae6e3;--blue:#2563eb;--blue-soft:#e3ecfd;--green:#2e7d4f;--green-soft:#e2f1e6;--sidebar:#171310;--sidebar-ink:#e3d5b8;--radius:16px;--shadow:0 1px 2px rgba(60,45,5,.06),0 8px 24px -12px rgba(60,45,5,.22)}
 html[data-theme="dark"]{--bg:#12100b;--surface:#1d1a13;--surface2:#282219;--ink:#f0e8d5;--muted:#a99a7a;--line:#38301f;--brand:#d9b64a;--brand-ink:#241a02;--brand-soft:#332a14;--gold-soft:#2c2412;--sidebar:#0d0b08}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden;max-width:100vw}body{margin:0;overflow-x:hidden;max-width:100vw;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 h1,h2,h3,.serif{font-family:Marcellus,serif;font-weight:400;line-height:1.15;margin:0}
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.hide{display:none!important}
@@ -145,6 +145,26 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 }
 @media(max-width:380px){.prod-grid{gap:10px}.prod-art{height:112px}.hero h2{font-size:1.42rem}.gold-cell{flex-basis:128px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* mobile vertical v6 - no horizontal scroll */
+@media(max-width:760px){
+ html,body,.app,main,#views{max-width:100vw;overflow-x:hidden}
+ main{width:100%;min-width:0}
+ .hero,.card,.panel,.gold-strip{max-width:100%;min-width:0;overflow:hidden}
+ .hero h2,.hero p,.topbar h1,.topbar p{overflow-wrap:break-word;word-break:normal;white-space:normal;max-width:100%}
+ .gold-grid{display:grid;grid-template-columns:1fr 1fr;overflow:visible;flex-wrap:wrap}
+ .gold-cell{flex:none;min-width:0;padding:12px}
+ .gold-cell .val{white-space:normal;overflow-wrap:break-word}
+ .toolbar{flex-wrap:wrap;overflow:visible}
+ .toolbar .search{flex:1 1 100%;min-width:0}
+ .fchip{flex:0 1 auto}
+ .empty{text-align:center;margin-left:auto;margin-right:auto;max-width:100%}
+ .empty h2,.empty p{text-align:center;margin-left:auto;margin-right:auto;overflow-wrap:break-word}
+ .prod-grid{grid-template-columns:1fr 1fr;max-width:100%}
+ .kpi-grid,.report-grid{max-width:100%}
+ img{max-width:100%}
+}
+@media(max-width:380px){.gold-cell{flex-basis:auto}}
 </style>
 </head>
 <body>
