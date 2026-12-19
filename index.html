@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="owner-auth-settings-v7">
+<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="logo-footer-kadar-v8">
+<meta name="description" content="Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Jl. Gandawijaya No. 179."><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +98,7 @@ td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.cl
 .detail-row span{color:var(--muted)}.detail-row b{text-align:right}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#171310;color:#f3e5bd;border-radius:14px;padding:13px 20px;font-weight:700;font-size:.9rem;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.brand-tile{overflow:hidden;background:#fff}.brand-tile img{width:100%;height:100%;object-fit:cover}.avatar{overflow:hidden;background:#fff}.avatar img{width:100%;height:100%;object-fit:cover}.hero-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hero-logo{width:118px;height:118px;object-fit:cover;border-radius:20px;background:#fff;flex:none;box-shadow:var(--shadow)}.shop-footer{margin-top:26px;background:var(--sidebar);color:var(--sidebar-ink);border-radius:var(--radius);padding:22px;line-height:1.7}.shop-footer b{color:#f3e5bd;font-family:Marcellus,serif;font-size:1.15rem}.shop-footer a{color:#e6c65c;font-weight:700;text-decoration:none}.shop-footer .cols{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
 .foot-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px;line-height:1.6}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:52px;height:52px;border-radius:16px;border:3px solid transparent;cursor:pointer}
 .swatch.active{border-color:var(--ink)}
@@ -175,9 +177,9 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 <div class="top-actions"><button class="btn ghost" id="exportBtn" style="display:none" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
 <button class="btn small-owner" id="ownerBtn" style="display:none" onclick="ownerTopAction()">🔒 Login Owner</button>
 <button class="icon-btn" id="themeBtn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
-<div class="avatar" id="avatar">S</div></div></div>
+<div class="avatar" id="avatar"><img src="logo.png" alt="Logo Semar Sakti"></div></div></div>
 <div id="views"></div>
-<p class="foot-note" id="footNote"></p>
+<div id="footNote"></div>
 </main>
 </div>
 <button class="cart-fab" id="cartFab" onclick="openCart()">🛒 Keranjang <span class="cart-count" id="cartCount">0</span></button>
@@ -185,15 +187,15 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-const KADAR_LABEL={'24K':'24K · 999,9','17K':'17K · 750','16K':'16K · 700','8K':'8K · 375'};
-const CATS=['Cincin','Kalung','Gelang','Anting','Liontin','Emas Batangan'];
-const TITLES={dashboard:['Dashboard','Ringkasan penjualan toko emasmu hari ini.'],produk:['Produk','Kelola koleksi perhiasan, kadar, berat, dan stok.'],pesanan:['Pesanan','Pantau dan proses pesanan yang masuk.'],laporan:['Laporan','Rekap omzet, pesanan, dan gram terjual.'],etalase:['Etalase Perhiasan','Belanja emas & perhiasan, harga mengikuti emas hari ini.'],pelanggan:['Pelanggan','Pembeli yang pernah belanja di tokomu.'],pengaturan:['Pengaturan','Harga emas, profil toko, warna, dan tampilan.']};
+const KADAR_LABEL={'6K':'6K','8K':'8K','10K':'10K'};const KADAR_LIST=['6K','8K','10K'];
+const CATS=['Cincin','Kalung','Gelang','Anting','Liontin'];
+const TITLES={dashboard:['Dashboard','Ringkasan penjualan toko emasmu hari ini.'],produk:['Produk','Kelola koleksi perhiasan, kadar, berat, dan stok.'],pesanan:['Pesanan','Pantau dan proses pesanan yang masuk.'],laporan:['Laporan','Rekap omzet, pesanan, dan gram terjual.'],etalase:['Etalase Perhiasan','Model-model terbaru, menjamin penerimaan kembali.'],pelanggan:['Pelanggan','Pembeli yang pernah belanja di tokomu.'],pengaturan:['Pengaturan','Profil toko, warna, dan tampilan.']};
 const ICONS={dashboard:'▦',produk:'◎',pesanan:'🧾',laporan:'📊',etalase:'🏬',pelanggan:'👥',pengaturan:'⚙'};
 let S;
 try{S=JSON.parse(localStorage.getItem('semarsakti_v2'))}catch(e){}
-if(!S||!Array.isArray(S.products))S={harga:{'24K':2850000,'17K':2050000,'16K':1900000,'8K':1050000},buyback:2680000,hargaDiatur:false,
-toko:{nama:'Semar Sakti',tagline:'Toko Emas & Perhiasan',kota:'',jam:'',status:'',layanan:''},products:[],orders:[],reviews:[],theme:'',brand:''};
-if(!Array.isArray(S.reviews))S.reviews=[];if(!Array.isArray(S.orders))S.orders=[];
+if(!S||!Array.isArray(S.products))S={harga:{'6K':790000,'8K':1050000,'10K':1310000},buyback:0,hargaDiatur:false,
+toko:{nama:'Semar Sakti',tagline:'Model-model terbaru · menjamin penerimaan kembali',kota:'',jam:'',status:'',layanan:''},products:[],orders:[],reviews:[],theme:'',brand:''};
+S.harga={'6K':790000,'8K':1050000,'10K':1310000,...(S.harga||{})};if(!Array.isArray(S.reviews))S.reviews=[];if(!Array.isArray(S.orders))S.orders=[];
 let view='etalase',range=7,period=7,cat='Semua',statusFilter='Semua',cart={},editId=null,photoData='',reviewStars=5,publicQ='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -214,7 +216,7 @@ sbFetch('/rest/v1/products?select=id,data&order=id'),
 sbFetch('/rest/v1/reviews?select=id,data&order=id'),
 sbFetch('/rest/v1/settings?select=id,data&id=eq.1')]);
 if(sets&&sets[0]&&sets[0].data)Object.assign(S,sets[0].data);
-S.products=(prods||[]).map(r=>r.data);S.orders=(ords||[]).map(r=>r.data);S.reviews=(revs||[]).map(r=>r.data);
+if(sets&&sets[0]&&sets[0].data&&sets[0].data.harga)S.harga={'6K':790000,'8K':1050000,'10K':1310000,...sets[0].data.harga};S.products=(prods||[]).map(r=>r.data).map(x=>({...x,kadar:KADAR_LABEL[x.kadar]?x.kadar:'8K'}));S.orders=(ords||[]).map(r=>r.data);S.reviews=(revs||[]).map(r=>r.data);
 try{localStorage.setItem('semarsakti_v2',JSON.stringify(S))}catch(e){}
 return true}catch(e){console.warn('Supabase load gagal, pakai data lokal',e);return false}}
 let sbTimer=null;
@@ -313,7 +315,7 @@ function render(){
 if(ADMIN_VIEWS.includes(view)&&!ownerLogged)view='etalase';
 document.title=(S.toko.nama||'Semar Sakti')+' — Toko Emas Online';
 $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
-$('avatar').textContent=(S.toko.nama||'S').trim().charAt(0).toUpperCase();
+$('avatar').innerHTML='<img src="logo.png" alt="Logo Semar Sakti">';
 const baru=S.orders.filter(o=>o.status==='Baru').length;
 const cartN=Object.values(cart).reduce((s,q)=>s+q,0);
 const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('${v}')"><span>${ICONS[v]}</span>${l}${v==='pesanan'&&baru?`<span class="badge">${baru}</span>`:''}</button>`;
@@ -323,29 +325,21 @@ $('exportBtn').style.display=ownerLogged?'':'none';$('themeBtn').style.display=o
 $('ownerBtn').style.display=OWNER_MODE?'':'none';
 $('ownerBtn').className=ownerLogged?'btn':'btn small-owner';
 $('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 Login Owner';
-$('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+$('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile"><img src="logo.png" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Toko</div>
 <button class="nav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏬</span>Etalase</button>
 <button class="nav-btn" onclick="openCart()"><span>🛒</span>Keranjang${cartN?`<span class="badge">${cartN}</span>`:''}</button>
 <button class="nav-btn" onclick="document.getElementById('ulasan')?.scrollIntoView({behavior:'smooth'})"><span>★</span>Ulasan</button>
-<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Harga produk mengikuti harga emas hari ini. Konfirmasi stok sebelum pembayaran.</div>`:`<div class="brand"><div class="brand-tile">◆</div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+<div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
 <button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
-<div class="side-foot"><b>Harga emas berubah tiap hari</b><br>Perbarui harga per gram di menu Pengaturan — semua harga produk ikut menyesuaikan otomatis.</div>`;
-$('footNote').textContent=ownerLogged?`${S.toko.nama} — isi produk, foto, dan stok dari menu Produk. Setelah selesai, unduh data toko di menu Pengaturan supaya bisa dimuat lagi kapan pun.`
-:`${S.toko.nama} — etalase online toko emas & perhiasan. Harga mengikuti harga emas hari ini.`;
+<div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`;
+$('footNote').innerHTML=`<footer class="shop-footer"><b>${esc(S.toko.nama)}</b><div>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali.</div><div class="cols"><span>📍 Jl. Gandawijaya No. 179</span><span>💬 WA Admin: <a href="https://wa.me/6285871177962" target="_blank" rel="noopener">085871177962</a></span><span>📷 Instagram: <a href="https://instagram.com/tokomassemar_cimahi" target="_blank" rel="noopener">@tokomassemar_cimahi</a></span><span>🎵 TikTok: <a href="https://tiktok.com/@tokomassemar_cimahi" target="_blank" rel="noopener">@tokomassemar_cimahi</a></span></div></footer>`;
 $('cartFab').className='cart-fab'+(view==='etalase'&&cartN?' show':'');$('cartCount').textContent=cartN;
 $('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,laporan:vLaporan,etalase:vEtalase,pelanggan:vPelanggan,pengaturan:vPengaturan}[view]();
 if(view==='pengaturan'&&ownerLogged)refreshOwnerEmail();
 }
-function goldStrip(){const today=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
-return `<section class="gold-strip"><div class="panel-head" style="margin:0"><div><h2>Harga Emas Hari Ini</h2>
-<div class="hint">${today} · ${ownerLogged?(S.hargaDiatur?'perbarui harga tiap pagi di menu Pengaturan':'harga awal — wajib diperbarui di menu Pengaturan sebelum etalase dibuka'):'harga per gram hari ini'}</div></div>
-${ownerLogged?`<button class="btn ghost small" onclick="go('pengaturan')">Ubah Harga</button>`:''}</div>
-<div class="gold-grid">${['24K','17K','16K','8K'].map(cell).join('')}
-<div class="gold-cell dashed"><div class="lbl">Buyback 24K</div><div class="val num">${rp(S.buyback)}</div><div class="per">per gram · kami beli kembali</div></div></div></section>`}
 function lineChart(days){const max=Math.max(1000000,...days.map(d=>d.omzet));const W=720,H=250,P=46;
 const x=i=>P+i*(W-P*2)/Math.max(1,days.length-1),y=v=>H-34-(v/max)*(H-70);
 const pts=days.map((d,i)=>x(i)+','+y(d.omzet)).join(' ');
@@ -363,7 +357,7 @@ const delta=yest.omzet?((today.omzet-yest.omzet)/yest.omzet*100):0;
 const kpi=(l,v,d,bg,fg,ico)=>`<div class="card kpi"><div class="kpi-top">${l}<span class="chip-ico" style="background:${bg};color:${fg}">${ico}</span></div><div class="val num">${v}</div><div class="delta">${d}</div></div>`;
 const top=[...S.products].filter(p=>p.sold>0).sort((a,b)=>b.sold-a.sold).slice(0,5);
 const maxSold=Math.max(1,...top.map(p=>p.sold));
-return goldStrip()+`<div class="kpi-grid">
+return `<div class="kpi-grid">
 ${kpi('Omzet Hari Ini',rp(today.omzet),today.omzet?(delta>=0?'▲ ':'▼ ')+Math.abs(delta).toFixed(0)+'% vs kemarin':'belum ada penjualan tercatat hari ini','var(--brand-soft)','var(--brand)','$')}
 ${kpi('Pesanan Baru',baru,baru?baru+' pesanan menunggu diproses':'belum ada pesanan baru','var(--amber-soft)','var(--amber)','🧾')}
 ${kpi('Emas Terjual Hari Ini',gram(today.gram),today.gram?'dari pesanan hari ini':'belum ada emas terjual hari ini','var(--blue-soft)','var(--blue)','▰')}
@@ -386,11 +380,11 @@ ${list.map(o=>`<tr class="clickable" tabindex="0" onclick="orderDetail('${o.id}'
 <td data-label="Pembeli">${esc(o.buyer)}<br><span class="muted">${esc(o.city||'-')} · ${esc(o.channel||'Etalase')}</span></td>
 <td data-label="Produk">${esc(o.itemsText||'')}</td><td data-label="Total"><b class="num">${rp(o.total)}</b></td>
 <td data-label="Status">${statusPill(o.status)}</td></tr>`).join('')}</tbody></table>`}
-function prodCard(p,admin){const per=admin?`${gram(p.berat)} × ${rp(S.harga[p.kadar])}/gr + ongkos ${rp(p.ongkos)}`:`Harga mengikuti emas ${p.kadar} hari ini`;
+function prodCard(p,admin){const per=`Kadar ${p.kadar} · Berat ${gram(p.berat)}`;
 const meta=admin?`Berat ${gram(p.berat)} · ${p.sold||0} terjual · Stok: <span class="${p.stock<=5?'red':''}">${p.stock}</span>`
 :`Berat ${gram(p.berat)} · ${p.stock>0?'Stok '+p.stock:'<span class="red">Stok habis</span>'} · ${p.sold||0} terjual`;
 return `<article class="card prod"><div class="prod-art">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:(admin?'<div>Belum ada foto<br><span class="hint">klik Edit untuk unggah foto</span></div>':'<div style="font-size:44px;color:var(--gold)">◆</div>')}
-<span class="kadar-badge">${KADAR_LABEL[p.kadar]}</span></div><div class="prod-body">
+<span class="kadar-badge">${KADAR_LABEL[p.kadar]||p.kadar}</span></div><div class="prod-body">
 <div class="prod-cat">${esc(p.cat)}</div><div class="prod-name">${esc(p.name)}</div><div class="prod-meta">${meta}</div>
 <div class="prod-price num">${rp(price(p))}</div><div class="prod-per">${per}</div>
 <div class="prod-actions">${admin?`<span class="stepper"><button aria-label="Kurangi stok" onclick="stepStock(${p.id},-1)">−</button><span>${p.stock}</span><button aria-label="Tambah stok" onclick="stepStock(${p.id},1)">+</button></span>
@@ -403,7 +397,7 @@ ${cats.map(c=>`<button class="fchip ${cat===c?'active':''}" onclick="cat='${esc(
 <button class="btn" onclick="openProduct()">+ Tambah Produk</button></div><div id="produkWrap">${produkGrid('')}</div>`}
 function produkGrid(q){let list=S.products.filter(p=>(cat==='Semua'||p.cat===cat)&&p.name.toLowerCase().includes(q.toLowerCase()));
 if(!S.products.length)return `<div class="card empty" style="padding:52px 24px"><div class="ico">◆</div><h2>Katalog ${esc(S.toko.nama)} masih kosong</h2>
-<p>Tambahkan produk pertama: isi nama, unggah foto produk, pilih kadar, berat, ongkos, dan stok. Harga jual terhitung otomatis dari harga emas hari ini, dan produk langsung tampil di etalase.</p>
+<p>Tambahkan produk pertama: isi nama, unggah foto produk, pilih kadar, berat, ongkos, dan stok. Harga dan graman tampil di keterangan barang, dan produk langsung tampil di etalase.</p>
 <button class="btn" onclick="openProduct()">+ Tambah Produk Pertama</button></div>`;
 if(!list.length)return `<div class="card empty"><h2>Produk tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p></div>`;
 return `<div class="prod-grid">${list.map(p=>prodCard(p,true)).join('')}</div>`}
@@ -414,10 +408,10 @@ function openModal(html){$('modal').innerHTML=html;$('overlay').classList.add('s
 function closeModal(){$('overlay').classList.remove('show')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function openProduct(id){if(!requireOwner())return;editId=id||null;const p=id?S.products.find(x=>x.id===id):null;photoData=p?p.img||'':'';
-openModal(`<h2>${p?'Edit Produk':'Tambah Produk'}</h2><p class="sub">Isi nama, foto, kadar, berat, dan stok produkmu. Harga jual dihitung otomatis: berat × harga per gram kadar + ongkos.</p>
+openModal(`<h2>${p?'Edit Produk':'Tambah Produk'}</h2><p class="sub">Isi nama, foto, kadar, berat, dan stok produkmu. Harga barang dihitung dari berat, kadar, dan ongkos.</p>
 <div class="field"><label>Nama produk</label><input id="fName" required placeholder="Contoh: Cincin Emas Bunga" value="${p?esc(p.name):''}"></div>
 <div class="field-row"><div class="field"><label>Kategori</label><select id="fCat">${CATS.map(c=>`<option ${p&&p.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
-<div class="field"><label>Kadar</label><select id="fKadar" onchange="pricePreview()">${Object.keys(KADAR_LABEL).map(k=>`<option value="${k}" ${(p?p.kadar:'17K')===k?'selected':''}>${KADAR_LABEL[k]}</option>`).join('')}</select></div></div>
+<div class="field"><label>Kadar</label><select id="fKadar" onchange="pricePreview()">${Object.keys(KADAR_LABEL).map(k=>`<option value="${k}" ${(p?p.kadar:'8K')===k?'selected':''}>${KADAR_LABEL[k]}</option>`).join('')}</select></div></div>
 <div class="field-row"><div class="field"><label>Berat (gram)</label><input id="fBerat" type="number" min="0.1" step="0.1" required placeholder="3,2" value="${p?p.berat:''}" oninput="pricePreview()"></div>
 <div class="field"><label>Ongkos (Rp)</label><input id="fOngkos" type="number" min="0" step="10000" value="${p?p.ongkos:200000}" oninput="pricePreview()"></div></div>
 <div class="field"><label>Stok</label><input id="fStok" type="number" min="0" required placeholder="10" value="${p?p.stock:''}"></div>
@@ -496,19 +490,17 @@ a.download=`laporan-penjualan-emas-${period}-hari.csv`;a.click();toast(`Laporan 
 function starsView(n){return `<span class="stars-view" aria-label="${n} dari 5 bintang">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`}
 function etalaseGrid(){let list=S.products.filter(p=>(cat==='Semua'||p.cat===cat)&&p.name.toLowerCase().includes(publicQ.toLowerCase()));
 if(!S.products.length)return `<div class="card empty" style="padding:52px 24px"><div class="ico">◆</div><h2>Koleksi ${esc(S.toko.nama)} segera hadir</h2>
-<p>Cincin, kalung, gelang, anting, liontin, dan emas batangan akan tampil di sini lengkap dengan kadar, berat, stok, dan harga mengikuti emas hari ini.</p></div>`;
+<p>Cincin, kalung, gelang, anting, dan liontin akan tampil di sini lengkap dengan kadar, graman, stok, dan harga barangnya.</p></div>`;
 if(!list.length)return `<div class="card empty"><h2>Produk tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p></div>`;
 return `<div class="prod-grid">${list.map(p=>prodCard(p,false)).join('')}</div>`}
 function filterEtalase(){publicQ=$('qEtalase').value;$('etalaseWrap').innerHTML=etalaseGrid()}
 function vEtalase(){const t=S.toko;const cats=['Semua',...CATS];
 const avg=S.reviews.length?S.reviews.reduce((s,r)=>s+r.stars,0)/S.reviews.length:0;
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
-return `<section class="hero"><div class="nav-label" style="margin:0 0 8px;color:#e6c65c">✦ ${esc(t.nama)} ✦</div>
+return `<section class="hero"><div class="hero-flex"><img class="hero-logo" src="logo.png" alt="Logo Semar Sakti"><div><div class="nav-label" style="margin:0 0 8px;color:#e6c65c">✦ ${esc(t.nama)} ✦</div>
 <h2>Perhiasan Emas untuk Momen Berharga</h2>
-<p>${esc(t.tagline)}. Harga transparan mengikuti harga emas hari ini — pilih kadar & berat, masukkan keranjang, lalu pesan lewat WhatsApp.</p>
-<div class="gold-grid">${['24K','17K','16K','8K'].map(cell).join('')}
-<div class="gold-cell dashed"><div class="lbl">Buyback 24K</div><div class="val num">${rp(S.buyback)}</div><div class="per">per gram · kami beli kembali</div></div></div>
-${S.hargaDiatur?'':'<div class="hint" style="color:#f3e5bd;margin-top:12px">Harga awal — konfirmasi harga terbaru ke toko sebelum membeli.</div>'}</section>
+<p>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Pilih kadar 6K, 8K, atau 10K — harga dan graman tertera di tiap barang. Masukkan keranjang, lalu pesan lewat WhatsApp admin.</p>
+<p style="margin:8px 0 0">📍 Jl. Gandawijaya No. 179 &nbsp;·&nbsp; WA 085871177962</p></div></div></section>
 <div class="toolbar"><div class="search">⌕<input id="qEtalase" placeholder="Cari cincin, kalung, gelang…" aria-label="Cari produk" value="${esc(publicQ)}" oninput="filterEtalase()"></div>
 ${cats.map(c=>`<button class="fchip ${cat===c?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}
 <button class="btn" onclick="openCart()">🛒 Keranjang (${Object.values(cart).reduce((s,q)=>s+q,0)})</button></div>
@@ -531,7 +523,7 @@ function delReview(id){if(!requireOwner())return;S.reviews=S.reviews.filter(r=>r
 function addCart(id){const p=S.products.find(x=>x.id===id);cart[id]=(cart[id]||0)+1;render();toast(`“${p.name}” masuk keranjang.`)}
 function openCart(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
 const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
-openModal(`<h2>Keranjang Belanja</h2><p class="sub">${items.length} jenis produk · harga emas hari ini</p>
+openModal(`<h2>Keranjang Belanja</h2><p class="sub">${items.length} jenis produk</p>
 ${items.map(x=>`<div class="detail-row"><span>${esc(x.p.name)} ${x.p.kadar} · ${gram(x.p.berat)} ×${x.q}</span><b class="num">${rp(price(x.p)*x.q)}</b></div>`).join('')}
 <div class="detail-row"><span>Total</span><b class="num">${rp(total)}</b></div>
 <div class="field-row" style="margin-top:14px"><div class="field"><label>Nama pembeli</label><input id="cName" placeholder="Nama kamu"></div>
@@ -551,7 +543,7 @@ items:items.map(x=>({name:x.p.name,cat:x.p.cat,qty:x.q,subtotal:price(x.p)*x.q})
 itemsText:items.map(x=>`${x.p.name} ×${x.q}`).join(', '),total,
 gram:items.reduce((s,x)=>s+Number(x.p.berat)*x.q,0),status:'Baru'});
 items.forEach(x=>{x.p.stock=Math.max(0,x.p.stock-x.q);x.p.sold=(x.p.sold||0)+x.q});cart={};save()}
-closeModal();render();toast('Pesanan tersalin — tinggal tempel di WhatsApp toko.')}
+closeModal();render();window.open('https://wa.me/6285871177962?text='+encodeURIComponent(text),'_blank');toast('Pesanan tersalin & WhatsApp admin dibuka.')}
 function vPelanggan(){return `<div class="toolbar"><div class="search">⌕<input id="qPelanggan" placeholder="Cari nama pelanggan…" oninput="filterPelanggan()"></div></div>
 <section class="card" style="padding:8px 20px" id="pelangganWrap">${pelangganList('')}</section>`}
 function pelangganList(q){const map={};S.orders.forEach(o=>{const m=map[o.buyer]||(map[o.buyer]={name:o.buyer,city:o.city,count:0,total:0,last:o.date});
@@ -565,12 +557,12 @@ ${list.map(c=>`<tr><td data-label="Pelanggan"><b>${esc(c.name)}</b></td><td data
 function filterPelanggan(){$('pelangganWrap').innerHTML=pelangganList($('qPelanggan').value)}
 function vPengaturan(){const t=S.toko;const sw=[['#8f6d12','Emas Klasik'],['#a85a44','Rose Gold'],['#9a7b2d','Champagne'],['#0a6e52','Zamrud'],['#1d4e89','Safir'],['#2b2620','Hitam Elegan']];
 return `<div class="grid-2"><div>
-<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Harga Emas per Gram</h2>
-<div class="hint">Ubah di sini, semua harga produk langsung menyesuaikan</div></div></div>
-<div class="field-row">${['24K','17K','16K','8K'].map(k=>`<div class="field"><label>${KADAR_LABEL[k]} (Rp/gram)</label>
+<section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Harga Barang per Kadar</h2>
+<div class="hint">Khusus owner — tidak ditampilkan ke pembeli. Harga tampil hanya di keterangan barang.</div></div></div>
+<div class="field-row">${KADAR_LIST.map(k=>`<div class="field"><label>Kadar ${k} (Rp/gram)</label>
 <input id="h_${k}" type="number" min="0" step="5000" value="${S.harga[k]}"></div>`).join('')}</div>
-<div class="field"><label>Harga buyback 24K (Rp/gram)</label><input id="h_buyback" type="number" min="0" step="5000" value="${S.buyback}"></div>
-<button class="btn" onclick="saveHarga()">Simpan Harga Emas</button></section>
+<div class="field"><label>Harga penerimaan kembali (Rp/gram)</label><input id="h_buyback" type="number" min="0" step="5000" value="${S.buyback}"></div>
+<button class="btn" onclick="saveHarga()">Simpan Harga</button></section>
 <section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Profil Toko</h2>
 <div class="hint">Nama ini tampil di sidebar & etalase</div></div></div>
 <div class="field"><label>Nama toko</label><input id="tNama" value="${esc(t.nama)}"></div>
@@ -594,7 +586,7 @@ ${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review"><div cla
 <div class="hint">Sesuaikan dengan identitas brand tokomu</div></div></div>
 <div class="swatches">${sw.map(([hex,name])=>`<button class="swatch ${(S.brand||'#8f6d12')===hex?'active':''}" style="background:${hex}" title="${name}" aria-label="${name}" onclick="applyBrand('${hex}')"></button>`).join('')}</div></section>
 <section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Data Toko</h2>
-<div class="hint">Unduh katalog, foto, stok & harga emas jadi satu file. Muat file itu untuk mengembalikan isianmu.</div></div></div>
+<div class="hint">Unduh katalog, foto, dan stok jadi satu file. Muat file itu untuk mengembalikan isianmu.</div></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportData()">Unduh Data Toko</button>
 <label class="btn ghost" style="margin:0">Muat Data Toko<input type="file" accept=".json" class="hide" onchange="importData(this)"></label></div></section>
 <section class="card panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>🔒 Keamanan Owner</h2>
@@ -612,9 +604,9 @@ ${S.reviews.length?[...S.reviews].reverse().map(r=>`<div class="review"><div cla
 <div class="seg"><button class="${document.documentElement.dataset.theme!=='dark'?'active':''}" onclick="setTheme('light')">Terang</button>
 <button class="${document.documentElement.dataset.theme==='dark'?'active':''}" onclick="setTheme('dark')">Gelap</button></div></section></div></div>`}
 function setTheme(m){document.documentElement.dataset.theme=m;S.theme=m;save();render()}
-function saveHarga(){if(!requireOwner())return;['24K','17K','16K','8K'].forEach(k=>{const v=Number($('h_'+k).value);if(v>0)S.harga[k]=v});
+function saveHarga(){if(!requireOwner())return;KADAR_LIST.forEach(k=>{const v=Number($('h_'+k).value);if(v>0)S.harga[k]=v});
 const bb=Number($('h_buyback').value);if(bb>0)S.buyback=bb;S.hargaDiatur=true;save();render();
-toast('Harga emas diperbarui — semua harga produk sudah menyesuaikan.')}
+toast('Harga barang diperbarui.')}
 function saveProfil(){if(!requireOwner())return;S.toko={nama:$('tNama').value.trim()||'Semar Sakti',tagline:$('tTagline').value.trim(),
 kota:$('tKota').value.trim(),jam:$('tJam').value.trim(),status:$('tStatus').value,layanan:$('tLayanan').value};
 save();render();toast(`Profil toko “${S.toko.nama}” tersimpan.`)}
@@ -624,7 +616,7 @@ a.download='data-toko-semar-sakti.json';a.click();toast('Data toko terunduh — 
 function importData(inp){if(!requireOwner())return;const f=inp.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.produk))throw 0;
 S.products=d.produk.filter(p=>p&&p.name).map(p=>({id:Number(p.id)||Date.now()+Math.random(),name:String(p.name),cat:CATS.includes(p.cat)?p.cat:'Cincin',
-kadar:KADAR_LABEL[p.kadar]?p.kadar:'17K',berat:Number(p.berat)||0,ongkos:Number(p.ongkos)||0,stock:Math.max(0,parseInt(p.stock)||0),
+kadar:KADAR_LABEL[p.kadar]?p.kadar:'8K',berat:Number(p.berat)||0,ongkos:Number(p.ongkos)||0,stock:Math.max(0,parseInt(p.stock)||0),
 sold:parseInt(p.sold)||0,img:/^data:image\//.test(p.img||'')?p.img:''}));
 if(d.toko)S.toko={...S.toko,...d.toko};if(d.hargaEmas)S.harga={...S.harga,...d.hargaEmas};
 if(d.buyback)S.buyback=Number(d.buyback);S.hargaDiatur=!!d.hargaDiatur;
