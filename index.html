@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="beli-wa-ikon-v9">
-<meta name="description" content="Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Jl. Gandawijaya No. 179."><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="logo.png">
+<meta name="description" content="Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Jl. Gandawijaya No. 179."><link rel="icon" type="image/png" href="favicon.png?v=10"><link rel="apple-touch-icon" href="logo.png?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.cl
 .detail-row span{color:var(--muted)}.detail-row b{text-align:right}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#171310;color:#f3e5bd;border-radius:14px;padding:13px 20px;font-weight:700;font-size:.9rem;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.brand-tile{overflow:hidden;background:#fff}.brand-tile img{width:100%;height:100%;object-fit:cover}.avatar{overflow:hidden;background:#fff}.avatar img{width:100%;height:100%;object-fit:cover}.hero-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hero-logo{width:118px;height:118px;object-fit:cover;border-radius:20px;background:#fff;flex:none;box-shadow:var(--shadow)}.shop-footer{margin-top:26px;background:var(--sidebar);color:var(--sidebar-ink);border-radius:var(--radius);padding:22px;line-height:1.7}.shop-footer b{color:#f3e5bd;font-family:Marcellus,serif;font-size:1.15rem}.shop-footer a{color:#e6c65c;font-weight:700;text-decoration:none}.shop-footer .cols{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
+.brand-tile{width:54px;height:54px;background:transparent}.brand-tile img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5px rgba(230,198,92,.65)) drop-shadow(0 3px 6px rgba(0,0,0,.5))}.avatar{width:46px;height:46px;background:transparent}.avatar img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}.hero-flex{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.hero-logo{width:142px;height:142px;object-fit:contain;background:transparent;flex:none;filter:drop-shadow(0 0 14px rgba(230,198,92,.5)) drop-shadow(0 10px 22px rgba(0,0,0,.55))}.shop-footer{margin-top:26px;background:var(--sidebar);color:var(--sidebar-ink);border-radius:var(--radius);padding:22px;line-height:1.7}.shop-footer b{color:#f3e5bd;font-family:Marcellus,serif;font-size:1.15rem}.shop-footer a{color:#e6c65c;font-weight:700;text-decoration:none}.shop-footer .cols{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
 .soc{display:inline-flex;align-items:center;gap:8px}.soc svg{width:22px;height:22px;flex:none;display:block}
 .btn-wa{background:#25d366!important;color:#fff!important;border-color:#25d366!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn-wa svg{width:19px;height:19px;flex:none}.btn-wa:disabled{background:#9db8a6!important;border-color:#9db8a6!important}
 .foot-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px;line-height:1.6}
@@ -179,7 +179,7 @@ td{border:0;padding:7px 0;display:flex;justify-content:space-between;gap:16px}td
 <div class="top-actions"><button class="btn ghost" id="exportBtn" style="display:none" onclick="go('laporan')">⬇ <span>Export Laporan</span></button>
 <button class="btn small-owner" id="ownerBtn" style="display:none" onclick="ownerTopAction()">🔒 Login Owner</button>
 <button class="icon-btn" id="themeBtn" aria-label="Ganti mode terang / gelap" onclick="toggleTheme()">☾</button>
-<div class="avatar" id="avatar"><img src="logo.png" alt="Logo Semar Sakti"></div></div></div>
+<div class="avatar" id="avatar"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div></div></div>
 <div id="views"></div>
 <div id="footNote"></div>
 </main>
@@ -325,7 +325,7 @@ function render(){
 if(ADMIN_VIEWS.includes(view)&&!ownerLogged)view='etalase';
 document.title=(S.toko.nama||'Semar Sakti')+' — Toko Emas Online';
 $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
-$('avatar').innerHTML='<img src="logo.png" alt="Logo Semar Sakti">';
+$('avatar').innerHTML='<img src="logo.png?v=10" alt="Logo Semar Sakti">';
 const baru=S.orders.filter(o=>o.status==='Baru').length;
 const cartN=Object.values(cart).reduce((s,q)=>s+q,0);
 const nav=(v,l)=>`<button class="nav-btn ${view===v?'active':''}" onclick="go('${v}')"><span>${ICONS[v]}</span>${l}${v==='pesanan'&&baru?`<span class="badge">${baru}</span>`:''}</button>`;
@@ -335,12 +335,12 @@ $('exportBtn').style.display=ownerLogged?'':'none';$('themeBtn').style.display=o
 $('ownerBtn').style.display=OWNER_MODE?'':'none';
 $('ownerBtn').className=ownerLogged?'btn':'btn small-owner';
 $('ownerBtn').innerHTML=ownerLogged?'Keluar':'🔒 Login Owner';
-$('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile"><img src="logo.png" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+$('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Toko</div>
 <button class="nav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏬</span>Etalase</button>
 <button class="nav-btn" onclick="openCart()"><span>🛒</span>Keranjang${cartN?`<span class="badge">${cartN}</span>`:''}</button>
 <button class="nav-btn" onclick="document.getElementById('ulasan')?.scrollIntoView({behavior:'smooth'})"><span>★</span>Ulasan</button>
-<div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+<div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
 <button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
@@ -507,7 +507,7 @@ function filterEtalase(){publicQ=$('qEtalase').value;$('etalaseWrap').innerHTML=
 function vEtalase(){const t=S.toko;const cats=['Semua',...CATS];
 const avg=S.reviews.length?S.reviews.reduce((s,r)=>s+r.stars,0)/S.reviews.length:0;
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
-return `<section class="hero"><div class="hero-flex"><img class="hero-logo" src="logo.png" alt="Logo Semar Sakti"><div><div class="nav-label" style="margin:0 0 8px;color:#e6c65c">✦ ${esc(t.nama)} ✦</div>
+return `<section class="hero"><div class="hero-flex"><img class="hero-logo" src="logo.png?v=10" alt="Logo Semar Sakti"><div><div class="nav-label" style="margin:0 0 8px;color:#e6c65c">✦ ${esc(t.nama)} ✦</div>
 <h2>Perhiasan Emas untuk Momen Berharga</h2>
 <p>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Pilih kadar 6K, 8K, atau 10K — harga dan graman tertera di tiap barang. Klik Beli via WhatsApp di barangnya, langsung terhubung ke admin.</p>
 <p style="margin:8px 0 0">📍 Jl. Gandawijaya No. 179 &nbsp;·&nbsp; WA 085871177962</p></div></div></section>
