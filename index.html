@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="logo-footer-kadar-v8">
+<title>Semar Sakti — Toko Emas Online</title><meta name="semarsakti-version" content="beli-wa-ikon-v9">
 <meta name="description" content="Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Jl. Gandawijaya No. 179."><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -99,6 +99,8 @@ td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.cl
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#171310;color:#f3e5bd;border-radius:14px;padding:13px 20px;font-weight:700;font-size:.9rem;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .brand-tile{overflow:hidden;background:#fff}.brand-tile img{width:100%;height:100%;object-fit:cover}.avatar{overflow:hidden;background:#fff}.avatar img{width:100%;height:100%;object-fit:cover}.hero-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hero-logo{width:118px;height:118px;object-fit:cover;border-radius:20px;background:#fff;flex:none;box-shadow:var(--shadow)}.shop-footer{margin-top:26px;background:var(--sidebar);color:var(--sidebar-ink);border-radius:var(--radius);padding:22px;line-height:1.7}.shop-footer b{color:#f3e5bd;font-family:Marcellus,serif;font-size:1.15rem}.shop-footer a{color:#e6c65c;font-weight:700;text-decoration:none}.shop-footer .cols{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
+.soc{display:inline-flex;align-items:center;gap:8px}.soc svg{width:22px;height:22px;flex:none;display:block}
+.btn-wa{background:#25d366!important;color:#fff!important;border-color:#25d366!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn-wa svg{width:19px;height:19px;flex:none}.btn-wa:disabled{background:#9db8a6!important;border-color:#9db8a6!important}
 .foot-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px;line-height:1.6}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:52px;height:52px;border-radius:16px;border:3px solid transparent;cursor:pointer}
 .swatch.active{border-color:var(--ink)}
@@ -203,6 +205,14 @@ const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
 const rpShort=n=>{n=Number(n||0);if(n>=1e9)return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:1})+' M';if(n>=1e6)return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';if(n>=1e3)return 'Rp'+Math.round(n/1e3)+' rb';return rp(n)};
 const gram=n=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' gr';
 const price=p=>Math.round((Number(p.berat||0)*(S.harga[p.kadar]||0)+Number(p.ongkos||0))/1000)*1000;
+const WA_ADMIN='6285871177962';
+const ICON_WA='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2a13.9 13.9 0 0 0-12 21.1L2.6 30l7.1-1.9A14 14 0 1 0 16 2z"/><path fill="#fff" d="M23.3 19.1c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2l-.9 1.1c-.2.2-.3.2-.6.1a9.6 9.6 0 0 1-4.7-4.1c-.3-.6.3-.6.9-1.9.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4 1.9.8 2.3.9 3.1.7.5-.1 1.9-.8 2.2-1.5.2-.8.2-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+const ICON_IG='<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="32" x2="32" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="8" fill="url(#igg)"/><circle cx="16" cy="16" r="6.2" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="23.4" cy="8.6" r="1.7" fill="#fff"/></svg>';
+const ICON_TT='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#000"/><path fill="#25F4EE" transform="translate(-1.1 .8)" d="M21.6 5.5c.4 2.6 1.9 4.3 4.7 4.6v3.6c-1.8 0-3.4-.6-4.7-1.6v7.3a6.9 6.9 0 1 1-6.9-6.9c.4 0 .8 0 1.1.1v3.7a3.3 3.3 0 1 0 2.3 3.1V5.5h3.5z"/><path fill="#FE2C55" transform="translate(1.1 -.4)" d="M21.6 5.5c.4 2.6 1.9 4.3 4.7 4.6v3.6c-1.8 0-3.4-.6-4.7-1.6v7.3a6.9 6.9 0 1 1-6.9-6.9c.4 0 .8 0 1.1.1v3.7a3.3 3.3 0 1 0 2.3 3.1V5.5h3.5z"/><path fill="#fff" d="M21.6 5.5c.4 2.6 1.9 4.3 4.7 4.6v3.6c-1.8 0-3.4-.6-4.7-1.6v7.3a6.9 6.9 0 1 1-6.9-6.9c.4 0 .8 0 1.1.1v3.7a3.3 3.3 0 1 0 2.3 3.1V5.5h3.5z"/></svg>';
+function buyWA(id){const p=S.products.find(x=>x.id===id);if(!p||p.stock<1)return;
+const text=`Halo ${S.toko.nama}, saya mau beli produk ini:\n- ${p.name} (${KADAR_LABEL[p.kadar]||p.kadar}, ${gram(p.berat)})\nHarga: ${rp(price(p))}\nMohon info ketersediaan & cara pembayarannya. Terima kasih!`;
+window.open('https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(text),'_blank')}
+
 const SB=(window.SEMARSAKTI_SUPABASE&&window.SEMARSAKTI_SUPABASE.url)?window.SEMARSAKTI_SUPABASE:null;
 let sbToken='',sbUserEmail='';try{sbToken=sessionStorage.getItem('semarsakti_sb_token')||'';sbUserEmail=sessionStorage.getItem('semarsakti_sb_email')||'';localStorage.removeItem('semarsakti_owner_v1')}catch(e){}
 async function sbFetch(path,opts={}){if(!SB)throw new Error('no-supabase');
@@ -335,7 +345,7 @@ $('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile">
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
 <button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
 <div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`;
-$('footNote').innerHTML=`<footer class="shop-footer"><b>${esc(S.toko.nama)}</b><div>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali.</div><div class="cols"><span>📍 Jl. Gandawijaya No. 179</span><span>💬 WA Admin: <a href="https://wa.me/6285871177962" target="_blank" rel="noopener">085871177962</a></span><span>📷 Instagram: <a href="https://instagram.com/tokomassemar_cimahi" target="_blank" rel="noopener">@tokomassemar_cimahi</a></span><span>🎵 TikTok: <a href="https://tiktok.com/@tokomassemar_cimahi" target="_blank" rel="noopener">@tokomassemar_cimahi</a></span></div></footer>`;
+$('footNote').innerHTML=`<footer class="shop-footer"><b>${esc(S.toko.nama)}</b><div>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali.</div><div class="cols"><span>📍 Jl. Gandawijaya No. 179</span><a class="soc" href="https://wa.me/6285871177962" target="_blank" rel="noopener">${ICON_WA} WA Admin: 085871177962</a><a class="soc" href="https://instagram.com/tokomassemar_cimahi" target="_blank" rel="noopener">${ICON_IG} Instagram: @tokomassemar_cimahi</a><a class="soc" href="https://tiktok.com/@tokomassemar_cimahi" target="_blank" rel="noopener">${ICON_TT} TikTok: @tokomassemar_cimahi</a></div></footer>`;
 $('cartFab').className='cart-fab'+(view==='etalase'&&cartN?' show':'');$('cartCount').textContent=cartN;
 $('views').innerHTML={dashboard:vDashboard,produk:vProduk,pesanan:vPesanan,laporan:vLaporan,etalase:vEtalase,pelanggan:vPelanggan,pengaturan:vPengaturan}[view]();
 if(view==='pengaturan'&&ownerLogged)refreshOwnerEmail();
@@ -390,7 +400,7 @@ return `<article class="card prod"><div class="prod-art">${p.img?`<img src="${p.
 <div class="prod-actions">${admin?`<span class="stepper"><button aria-label="Kurangi stok" onclick="stepStock(${p.id},-1)">−</button><span>${p.stock}</span><button aria-label="Tambah stok" onclick="stepStock(${p.id},1)">+</button></span>
 <button class="btn ghost small" style="margin-left:auto" onclick="openProduct(${p.id})">Edit</button>
 <button class="btn danger small" onclick="delProduct(${p.id})">Hapus</button>`
-:`<button class="btn small" style="flex:1" ${p.stock<1?'disabled':''} onclick="addCart(${p.id})">${p.stock<1?'Stok Habis':'🛒 + Keranjang'}</button>`}</div></div></article>`}
+:`<button class="btn small btn-wa" style="flex:1" ${p.stock<1?'disabled':''} onclick="buyWA(${p.id})">${p.stock<1?'Stok Habis':ICON_WA+' Beli via WhatsApp'}</button><button class="btn ghost small" aria-label="Tambah ke keranjang" title="+ Keranjang" ${p.stock<1?'disabled':''} onclick="addCart(${p.id})">🛒</button>`}</div></div></article>`}
 function vProduk(){const cats=['Semua',...new Set(S.products.map(p=>p.cat))];
 return `<div class="toolbar"><div class="search">⌕<input id="qProduk" placeholder="Cari cincin, kalung, gelang…" aria-label="Cari produk" oninput="filterProduk()"></div>
 ${cats.map(c=>`<button class="fchip ${cat===c?'active':''}" onclick="cat='${esc(c)}';render()">${esc(c)}</button>`).join('')}
@@ -499,7 +509,7 @@ const avg=S.reviews.length?S.reviews.reduce((s,r)=>s+r.stars,0)/S.reviews.length
 const cell=k=>`<div class="gold-cell"><div class="lbl">Emas ${KADAR_LABEL[k]}</div><div class="val num">${rp(S.harga[k])}</div><div class="per">per gram</div></div>`;
 return `<section class="hero"><div class="hero-flex"><img class="hero-logo" src="logo.png" alt="Logo Semar Sakti"><div><div class="nav-label" style="margin:0 0 8px;color:#e6c65c">✦ ${esc(t.nama)} ✦</div>
 <h2>Perhiasan Emas untuk Momen Berharga</h2>
-<p>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Pilih kadar 6K, 8K, atau 10K — harga dan graman tertera di tiap barang. Masukkan keranjang, lalu pesan lewat WhatsApp admin.</p>
+<p>Toko Mas Semar hadir dengan model-model terbaru, menjamin penerimaan kembali. Pilih kadar 6K, 8K, atau 10K — harga dan graman tertera di tiap barang. Klik Beli via WhatsApp di barangnya, langsung terhubung ke admin.</p>
 <p style="margin:8px 0 0">📍 Jl. Gandawijaya No. 179 &nbsp;·&nbsp; WA 085871177962</p></div></div></section>
 <div class="toolbar"><div class="search">⌕<input id="qEtalase" placeholder="Cari cincin, kalung, gelang…" aria-label="Cari produk" value="${esc(publicQ)}" oninput="filterEtalase()"></div>
 ${cats.map(c=>`<button class="fchip ${cat===c?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}
@@ -543,7 +553,7 @@ items:items.map(x=>({name:x.p.name,cat:x.p.cat,qty:x.q,subtotal:price(x.p)*x.q})
 itemsText:items.map(x=>`${x.p.name} ×${x.q}`).join(', '),total,
 gram:items.reduce((s,x)=>s+Number(x.p.berat)*x.q,0),status:'Baru'});
 items.forEach(x=>{x.p.stock=Math.max(0,x.p.stock-x.q);x.p.sold=(x.p.sold||0)+x.q});cart={};save()}
-closeModal();render();window.open('https://wa.me/6285871177962?text='+encodeURIComponent(text),'_blank');toast('Pesanan tersalin & WhatsApp admin dibuka.')}
+closeModal();render();window.open('https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(text),'_blank');toast('Pesanan tersalin & WhatsApp admin dibuka.')}
 function vPelanggan(){return `<div class="toolbar"><div class="search">⌕<input id="qPelanggan" placeholder="Cari nama pelanggan…" oninput="filterPelanggan()"></div></div>
 <section class="card" style="padding:8px 20px" id="pelangganWrap">${pelangganList('')}</section>`}
 function pelangganList(q){const map={};S.orders.forEach(o=>{const m=map[o.buyer]||(map[o.buyer]={name:o.buyer,city:o.city,count:0,total:0,last:o.date});
