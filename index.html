@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,sele
 .public-cart-btn{position:relative}
 @media(max-width:760px){.app.public{grid-template-columns:1fr}.app.public .sidebar{display:flex}.app.public .brand,.app.public .nav-label,.app.public .side-foot{display:none}}
 #ownerBtn.small-owner{padding:7px 12px;min-height:36px;font-size:.82rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
-body.public .cart-fab{bottom:18px}body.public .toast{bottom:24px}
+body.public .cart-fab{bottom:18px}.app.public main{padding-bottom:112px}.cart-qty{display:inline-flex;align-items:center;gap:8px}.cart-qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:800;cursor:pointer}.cart-qty button:disabled{opacity:.35;cursor:not-allowed}.cart-remove{background:none;border:0;color:#c0392b;font-weight:700;padding:6px;cursor:pointer}body.public .toast{bottom:24px}
 .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
 .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}.brand-tile{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#e6c65c,#a87f14);color:#2a1e03;display:grid;place-items:center;flex:none}
 .brand-name{font-family:Marcellus,serif;font-size:1.28rem;color:#f3e5bd}.brand-tag{font-size:.74rem;opacity:.75}
@@ -198,7 +198,7 @@ try{S=JSON.parse(localStorage.getItem('semarsakti_v2'))}catch(e){}
 if(!S||!Array.isArray(S.products))S={harga:{'6K':790000,'8K':1050000,'10K':1310000},buyback:0,hargaDiatur:false,
 toko:{nama:'Semar Sakti',tagline:'Model-model terbaru · menjamin penerimaan kembali',kota:'',jam:'',status:'',layanan:''},products:[],orders:[],reviews:[],theme:'',brand:''};
 S.harga={'6K':790000,'8K':1050000,'10K':1310000,...(S.harga||{})};if(!Array.isArray(S.reviews))S.reviews=[];if(!Array.isArray(S.orders))S.orders=[];
-let view='etalase',range=7,period=7,cat='Semua',statusFilter='Semua',cart={},editId=null,photoData='',reviewStars=5,publicQ='';
+let view='etalase',range=7,period=7,cat='Semua',statusFilter='Semua',cart=(()=>{try{const c=JSON.parse(localStorage.getItem('semar-cart-v1')||'{}');return c&&typeof c==='object'&&!Array.isArray(c)?c:{}}catch(e){return{}}})(),editId=null,photoData='',reviewStars=5,publicQ='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
@@ -321,7 +321,7 @@ function salesDays(n){const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.
 const os=S.orders.filter(o=>o.status!=='Dibatalkan'&&dayKey(o.iso||o.date)===k);
 out.push({date:d,key:k,omzet:os.reduce((s,o)=>s+Number(o.total||0),0),count:os.length,gram:os.reduce((s,o)=>s+Number(o.gram||0),0)})}return out}
 function statusPill(s){const c=s==='Baru'?'amber':(s==='Disiapkan'||s==='Dikirim')?'blue':s==='Selesai'?'green':s==='Dibatalkan'?'redp':'grey';return `<span class="pill ${c}">${esc(s)}</span>`}
-function render(){
+function render(){sanitizeCart();
 if(ADMIN_VIEWS.includes(view)&&!ownerLogged)view='etalase';
 document.title=(S.toko.nama||'Semar Sakti')+' — Toko Emas Online';
 $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
@@ -530,17 +530,17 @@ if(!name||!text)return toast('Isi nama dan ulasan dulu ya.');
 S.reviews.push({id:Date.now(),name,text,stars:reviewStars,date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})});
 save();render();toast('Makasih! Ulasan kamu sudah tampil.')}
 function delReview(id){if(!requireOwner())return;S.reviews=S.reviews.filter(r=>r.id!==id);save();render();toast('Ulasan dihapus.')}
-function addCart(id){const p=S.products.find(x=>x.id===id);cart[id]=(cart[id]||0)+1;render();toast(`“${p.name}” masuk keranjang.`)}
-function openCart(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
+function saveCart(){try{localStorage.setItem('semar-cart-v1',JSON.stringify(cart))}catch(e){}} function sanitizeCart(){if(!S.products.length)return; let changed=false; Object.entries(cart).forEach(([id,q])=>{const p=S.products.find(x=>x.id==id); const max=p?Math.max(0,Number(p.stock)||0):0; const next=Math.min(max,Math.floor(Number(q)||0)); if(next<1){delete cart[id]; changed=true}else if(next!==q){cart[id]=next; changed=true}}); if(changed)saveCart()} function refreshCartModal(){const name=$('cName')?.value||'',city=$('cCity')?.value||''; openCart(); if($('cName'))$('cName').value=name; if($('cCity'))$('cCity').value=city} function changeCartQty(id,delta){const p=S.products.find(x=>x.id==id); if(!p){delete cart[id]}else{const max=Math.max(0,Number(p.stock)||0),cur=cart[id]||0; if(delta>0&&cur>=max){toast('Stok tersisa '+max+' — keranjang sudah maksimal'); return} const next=Math.min(max,Math.max(0,cur+delta)); if(next<1)delete cart[id]; else cart[id]=next} saveCart(); render(); refreshCartModal()} function removeCartItem(id){delete cart[id]; saveCart(); render(); refreshCartModal(); toast('Produk dihapus dari keranjang')} function clearCart(){cart={}; saveCart(); render(); refreshCartModal(); toast('Keranjang dikosongkan')} function addCart(id){const p=S.products.find(x=>x.id==id); if(!p)return; const max=Math.max(0,Number(p.stock)||0); if(max<1){toast('Stok habis'); return} if((cart[id]||0)>=max){toast('Stok tersisa '+max+' — keranjang sudah maksimal'); return} cart[id]=(cart[id]||0)+1; saveCart(); render();toast(`“${p.name}” masuk keranjang.`)}
+function openCart(){sanitizeCart();const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
 const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
 openModal(`<h2>Keranjang Belanja</h2><p class="sub">${items.length} jenis produk</p>
-${items.map(x=>`<div class="detail-row"><span>${esc(x.p.name)} ${x.p.kadar} · ${gram(x.p.berat)} ×${x.q}</span><b class="num">${rp(price(x.p)*x.q)}</b></div>`).join('')}
+${items.map(x=>`<div class="detail-row" style="flex-wrap:wrap;gap:10px"><span style="flex:1;min-width:170px">${esc(x.p.name)} ${x.p.kadar} · ${gram(x.p.berat)} </span><span class="cart-qty" style="display:flex;margin-top:8px"><button type="button" aria-label="Kurangi jumlah" onclick="changeCartQty('${x.p.id}',-1)">−</button><b class="num">${x.q}</b><button type="button" aria-label="Tambah jumlah" onclick="changeCartQty('${x.p.id}',1)" ${x.q>=x.p.stock?'disabled':''}>+</button></span><button type="button" class="cart-remove" onclick="removeCartItem('${x.p.id}')">Hapus</button><b class="num">${rp(price(x.p)*x.q)}</b></div>`).join('')}
 <div class="detail-row"><span>Total</span><b class="num">${rp(total)}</b></div>
 <div class="field-row" style="margin-top:14px"><div class="field"><label>Nama pembeli</label><input id="cName" placeholder="Nama kamu"></div>
 <div class="field"><label>Kota tujuan</label><input id="cCity" placeholder="Kota"></div></div>
-<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Lanjut Belanja</button>
-<button class="btn" onclick="copyOrder()">Salin Pesanan untuk WhatsApp</button></div>`)}
-async function copyOrder(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
+<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Lanjut Belanja</button>${items.length?'<button class="btn ghost" onclick="clearCart()">Kosongkan</button>':''}
+<button class="btn" onclick="copyOrder()">Kirim Pesanan via WhatsApp</button></div>`)}
+async function copyOrder(){sanitizeCart();if(!Object.keys(cart).length){toast('Keranjang masih kosong');return}const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(x=>x.id==id),q})).filter(x=>x.p);
 const total=items.reduce((s,x)=>s+price(x.p)*x.q,0);
 const text=`Halo ${S.toko.nama}, saya mau pesan:\n`+items.map(x=>`- ${x.p.name} (${KADAR_LABEL[x.p.kadar]}, ${gram(x.p.berat)}) ×${x.q} = ${rp(price(x.p)*x.q)}`).join('\n')
 +`\nTotal: ${rp(total)}\nMohon info ketersediaan & cara pembayarannya. Terima kasih!`;
@@ -552,7 +552,7 @@ date:now.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}
 items:items.map(x=>({name:x.p.name,cat:x.p.cat,qty:x.q,subtotal:price(x.p)*x.q})),
 itemsText:items.map(x=>`${x.p.name} ×${x.q}`).join(', '),total,
 gram:items.reduce((s,x)=>s+Number(x.p.berat)*x.q,0),status:'Baru'});
-items.forEach(x=>{x.p.stock=Math.max(0,x.p.stock-x.q);x.p.sold=(x.p.sold||0)+x.q});cart={};save()}
+items.forEach(x=>{x.p.stock=Math.max(0,x.p.stock-x.q);x.p.sold=(x.p.sold||0)+x.q});cart={};saveCart();save()}
 closeModal();render();window.open('https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(text),'_blank');toast('Pesanan tersalin & WhatsApp admin dibuka.')}
 function vPelanggan(){return `<div class="toolbar"><div class="search">⌕<input id="qPelanggan" placeholder="Cari nama pelanggan…" oninput="filterPelanggan()"></div></div>
 <section class="card" style="padding:8px 20px" id="pelangganWrap">${pelangganList('')}</section>`}
