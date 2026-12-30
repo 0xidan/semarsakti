@@ -377,7 +377,10 @@ $('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile">
 <button class="nav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏬</span>Etalase</button>
 <button class="nav-btn" onclick="openCart()"><span>🛒</span>Keranjang${cartN?`<span class="badge">${cartN}</span>`:''}</button>
 <button class="nav-btn" onclick="document.getElementById('ulasan')?.scrollIntoView({behavior:'smooth'})"><span>★</span>Ulasan</button>
-<div class="side-foot"><b>Semar Sakti</b><br>Jl. Gandawijaya No. 179<br>WA Admin: 085871177962</div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
+<div class="side-sec"><div class="nav-label">Kategori</div><div class="side-chips">${['Semua',...CATS].map(c=>`<button class="side-chip ${cat===c?'active':''}" onclick="cat='${c}';render();document.getElementById('etalaseWrap')?.scrollIntoView({behavior:'smooth'})">${c}</button>`).join('')}</div></div>
+<div class="side-sec"><div class="nav-label">Harga Emas</div><div class="side-price"><span>Emas 6K</span><b class="num">${rp(S.harga['6K'])}<small>/gram</small></b></div><div class="side-price"><span>Emas 10K</span><b class="num">${rp(S.harga['10K'])}<small>/gram</small></b></div><div class="side-note">Tanya stok &amp; harga terbaru ke admin.</div></div>
+<div class="side-sec side-promo"><b>✨ Model Terbaru</b><span>Penerimaan kembali terjamin. Order via WA, langsung terhubung ke admin.</span></div>
+<div class="side-foot"><b>Semar Sakti</b><a href="${GMAPS_URL}" target="_blank" rel="noopener">📍 Jl. Gandawijaya No. 179</a><a href="https://wa.me/6285871177962" target="_blank" rel="noopener">${ICON_WA} WA Admin: 085871177962</a><a href="https://instagram.com/tokomassemar_cimahi" target="_blank" rel="noopener">${ICON_IG} @tokomassemar_cimahi</a></div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
 <button class="nav-btn" onclick="logoutOwner()"><span>🔒</span>Keluar Owner</button>
@@ -717,6 +720,44 @@ new MutationObserver(add).observe(document.body,{childList:true,subtree:true});a
  .gold-cell{transition:transform .2s ease}.gold-cell:hover{transform:translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero-slide{transition:none}}
+/* Fix sidebar rapih sampai bawah — 31 Des 2026 */
+/* overflow-x:hidden di html/body membatalkan position:sticky; clip menjaga sticky tetap nempel */
+html,body{overflow-x:clip}
+@media(min-width:761px){
+ .app{align-items:start}
+ .sidebar{position:sticky;top:0;align-self:start;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;z-index:30;padding:24px 16px 18px;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.45) transparent;background:radial-gradient(420px 260px at 50% -60px,rgba(230,198,92,.16),transparent 65%),linear-gradient(180deg,#171106,#241a08 55%,#171106)}
+ .sidebar::-webkit-scrollbar{width:5px}.sidebar::-webkit-scrollbar-thumb{background:rgba(201,162,39,.45);border-radius:99px}
+ .sidebar .brand,.sidebar .nav-label,.sidebar .nav-btn{flex:none}
+ .sidebar .side-foot{margin-top:auto;flex:none;width:100%}
+}
+/* Isi sidebar publik: kategori, harga, promo, kontak */
+.side-sec{flex:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(201,162,39,.22)}
+.side-sec .nav-label{margin:0 10px 8px}
+.side-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px}
+.side-chip{border:1px solid rgba(201,162,39,.4);background:rgba(201,162,39,.08);color:var(--sidebar-ink);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.side-chip:hover{background:rgba(201,162,39,.22);transform:translateY(-1px)}
+.side-chip.active{background:linear-gradient(135deg,#e6c65c,#b8912a);color:#2a1e03;border-color:transparent}
+.side-price{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,248,230,.06);margin:0 2px 6px;font-size:.85rem}
+.side-price span{white-space:nowrap}.side-price b{color:#f3e5bd;font-size:.92rem;white-space:nowrap}.side-price small{font-weight:600;opacity:.65;font-size:.72rem}
+.side-note{font-size:.76rem;opacity:.7;padding:2px 10px 0;line-height:1.5}
+.side-promo{margin-left:2px;margin-right:2px;border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,rgba(230,198,92,.18),rgba(201,162,39,.06));display:flex;flex-direction:column;gap:4px}
+.side-promo b{color:#f3e5bd;font-size:.92rem}.side-promo span{font-size:.8rem;line-height:1.55;opacity:.88}
+.side-foot a{display:flex;align-items:center;gap:7px;color:var(--sidebar-ink);text-decoration:none;padding:3px 0;overflow-wrap:anywhere}
+.side-foot a:hover{color:#e6c65c;text-decoration:underline}
+.side-foot a svg{width:16px;height:16px;flex:none}
+@media(max-width:760px){.side-sec{display:none}}
+@media(min-width:761px){
+ .sidebar{gap:4px;padding-top:20px;padding-bottom:14px}
+ .sidebar .brand{margin-bottom:8px}
+ .sidebar .nav-label{margin:8px 10px 4px}
+ .sidebar .nav-btn{min-height:40px;padding:8px 12px}
+ .side-sec{margin-top:10px;padding-top:9px}
+ .side-sec .nav-label{margin-bottom:6px}
+ .side-chip{padding:5px 11px}
+ .side-price{padding:5px 10px;margin-bottom:5px}
+ .side-promo{padding:10px 12px}
+ .sidebar .side-foot{padding:11px 13px;line-height:1.45}
+}
 </style>
 <script>
 (function(){
