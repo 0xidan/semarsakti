@@ -784,12 +784,12 @@ function init(){
  function show(i){cur=i;title.classList.add('out');para.classList.add('out');
   setTimeout(function(){title.textContent=slides[i].t;para.textContent=slides[i].p;title.classList.remove('out');para.classList.remove('out')},320);
   dots.querySelectorAll('button').forEach(function(b,j){b.classList.toggle('on',j===i)})}
- function restart(){clearInterval(timer);timer=setInterval(function(){show((cur+1)%slides.length)},4500)}
+ function restart(){clearInterval(timer)} /* carousel auto-rotate OFF: layout shift bikin scroll HP ketahan */
  dots.querySelector('button').classList.add('on');restart();
  h.addEventListener('mouseenter',function(){clearInterval(timer)});h.addEventListener('mouseleave',restart);
 }
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'120px 0px'}):null;
-function reveal(){document.querySelectorAll('.card,.panel,.prod').forEach(function(el){if(el.classList.contains('reveal'))return;el.classList.add('reveal');if(io)io.observe(el);else el.classList.add('in')})}
+function reveal(){return;document.querySelectorAll('.card,.panel,.prod').forEach(function(el){if(el.classList.contains('reveal'))return;el.classList.add('reveal');if(io)io.observe(el);else el.classList.add('in')})}
 function all(){init();reveal()}
 var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;all()})}).observe(document.body,{childList:true,subtree:true});all();setTimeout(all,800);
 })();
@@ -847,5 +847,30 @@ function apply(){
 var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;apply()})}).observe(document.body,{childList:true,subtree:true});apply();setTimeout(apply,800);
 })();
 </script>
+
+<style>
+/* Fix total scroll HP 31 Des: hero pendek, tanpa animasi berat */
+@media(max-width:760px){
+ *{animation:none!important;transition:none!important}
+ html,body{overflow-x:clip!important;touch-action:pan-y}
+ body::before,body::after{display:none!important}
+ .hero{min-height:0!important;padding:18px 16px!important;text-align:center;box-shadow:none!important;background:linear-gradient(122deg,#171106,#3d2c0d 70%,#6e510f)!important}
+ .hero::before,.hero::after{display:none!important}
+ .hero-flex{gap:8px!important}
+ .hero-logo{width:72px!important;height:72px!important;filter:none!important}
+ .hero h2{font-size:1.45rem!important;line-height:1.2}
+ .hero p{font-size:.88rem!important;margin-top:8px!important}
+ .hero .gold-cell,.card,.panel,.prod,.sidebar{box-shadow:none!important}
+ .brand-tile img,.avatar img{filter:none!important}
+ .hero-dots,.hero-cue{display:none!important}
+ .hero-cta{margin-top:14px!important}
+ .hero-cta .btn{min-height:44px;padding:10px 16px}
+ .reveal{opacity:1!important;transform:none!important}
+ .prod:hover,.card:hover{transform:none!important}
+ .hero .preview-prices{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%}
+ .hero .preview-prices>div{flex:1 1 0!important;padding:8px 6px!important;min-width:0}
+ .hero .preview-prices .val{font-size:.95rem!important;white-space:nowrap}
+}
+</style>
 </body>
 </html>
