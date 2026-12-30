@@ -803,5 +803,57 @@ addEventListener('mousemove',e=>{if(ticking)return;ticking=true;requestAnimation
 addEventListener('scroll',()=>{const h=document.querySelector('.hero');if(h)h.style.backgroundPosition='50% '+(scrollY*.18)+'px'},{passive:true});
 })();
 </script>
+<style>
+/* Pembuka dulu PC+HP — 31 Des 2026: hero pembuka pertama, baru etalase */
+body.pembuka .topbar{display:none}
+body.pembuka .hero .nav-label{display:block}
+body.pembuka main{padding-top:18px}
+.hero{min-height:430px;display:flex;flex-direction:column;justify-content:center}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:2}
+.hero-cta .btn{min-height:48px;padding:12px 22px;font-size:.95rem}
+.hero-cue{margin-top:18px;color:#e6c65c;font-size:.82rem;font-weight:700;letter-spacing:.08em;animation:cueBounce 1.8s ease-in-out infinite;position:relative;z-index:2}
+@keyframes cueBounce{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(6px);opacity:1}}
+.etalase-head{margin:26px 2px 14px}
+.etalase-head h2{font-family:Marcellus,serif;font-size:clamp(1.5rem,3vw,2rem);margin:0}
+.etalase-head p{color:var(--muted);margin:5px 0 0;line-height:1.55}
+@media(max-width:760px){
+ body.pembuka main{padding-top:12px}
+ .hero{min-height:74dvh;padding:30px 20px;text-align:center;align-items:center}
+ .hero-flex{flex-direction:column;text-align:center;gap:14px}
+ .hero-logo{width:128px;height:128px}
+ .hero h2{font-size:1.95rem;line-height:1.15}
+ .hero p{margin-left:auto;margin-right:auto}
+ .hero .preview-prices{justify-content:center}
+ .hero-dots{justify-content:center}
+ .hero-cta{justify-content:center;width:100%}
+ .hero-cta .btn{flex:1 1 150px;justify-content:center}
+ .etalase-head{margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){.hero-cue{animation:none}}
+</style>
+<script>
+(function(){/* pembuka-dulu */
+function apply(){
+ var h=document.querySelector('.hero');
+ document.body.classList.toggle('pembuka',!!h);
+ if(!h)return;
+ if(!h.dataset.pembuka){h.dataset.pembuka=1;
+  var label=h.querySelector('.nav-label');if(label)label.textContent='✦ Selamat Datang di Semar Sakti ✦';
+  var cta=document.createElement('div');cta.className='hero-cta';
+  cta.innerHTML='<button class="btn" type="button" onclick="document.getElementById(\'etalaseHead\').scrollIntoView({behavior:\'smooth\'})">Lihat Etalase ↓</button>'
+   +'<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/6285871177962?text='+encodeURIComponent('Halo Semar Sakti, saya mau tanya stok & harga emas hari ini.')+'">Chat Admin WA</a>';
+  h.appendChild(cta);
+  var cue=document.createElement('div');cue.className='hero-cue';cue.textContent='GESER KE BAWAH ↓';h.appendChild(cue);
+ }
+ var tb=document.querySelector('.toolbar');
+ if(tb&&!document.getElementById('etalaseHead')){
+  var head=document.createElement('div');head.className='etalase-head';head.id='etalaseHead';
+  head.innerHTML='<h2>Etalase Perhiasan</h2><p>Model-model terbaru, menjamin penerimaan kembali. Pilih kategori & kadar di bawah ini.</p>';
+  tb.parentNode.insertBefore(head,tb);
+ }
+}
+new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});apply();setTimeout(apply,800);
+})();
+</script>
 </body>
 </html>
