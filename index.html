@@ -377,8 +377,10 @@ $('sidebar').innerHTML=!ownerLogged?`<div class="brand"><div class="brand-tile">
 <button class="nav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏬</span>Etalase</button>
 <button class="nav-btn" onclick="openCart()"><span>🛒</span>Keranjang${cartN?`<span class="badge">${cartN}</span>`:''}</button>
 <button class="nav-btn" onclick="document.getElementById('ulasan')?.scrollIntoView({behavior:'smooth'})"><span>★</span>Ulasan</button>
-<div class="side-sec"><div class="nav-label">Harga Emas</div><div class="side-price"><span>Emas 6K</span><b class="num">${rp(S.harga['6K'])}<small>/gram</small></b></div><div class="side-price"><span>Emas 10K</span><b class="num">${rp(S.harga['10K'])}<small>/gram</small></b></div><div class="side-note">Tanya stok &amp; harga terbaru ke admin.</div></div>
+<div class="side-sec"><div class="nav-label">Harga Hari Ini</div><div class="side-price"><span>Emas 6K</span><b class="num">${rp(S.harga['6K'])}<small>/gram</small></b></div><div class="side-price"><span>Emas 10K</span><b class="num">${rp(S.harga['10K'])}<small>/gram</small></b></div><div class="side-note">Tanya stok &amp; harga terbaru ke admin.</div></div>
+<div class="side-sec"><div class="nav-label">Stok Terbaru</div>${S.products.length?[...S.products].slice(-3).reverse().map(p=>`<a class="side-stock" href="https://wa.me/6285871177962?text=${encodeURIComponent('Halo Semar Sakti, saya mau tanya stok '+p.name+' '+p.kadar+'.')}" target="_blank" rel="noopener"><span>${esc(p.name)} ${esc(p.kadar)}</span><b>Stok ${p.stock}</b></a>`).join(''):'<div class="side-note">Tanya stok terbaru ke admin via WA.</div>'}</div>
 <div class="side-sec side-promo"><b>✨ Model Terbaru</b><span>Penerimaan kembali terjamin. Order via WA, langsung terhubung ke admin.</span></div>
+<a class="btn btn-wa side-wa" href="https://wa.me/6285871177962?text=${encodeURIComponent('Halo Semar Sakti, saya mau tanya stok & harga emas hari ini.')}" target="_blank" rel="noopener">${ICON_WA} Chat WA Cepat</a>
 <div class="side-foot"><b>Semar Sakti</b><a href="${GMAPS_URL}" target="_blank" rel="noopener">📍 Jl. Gandawijaya No. 179</a><a href="https://wa.me/6285871177962" target="_blank" rel="noopener">${ICON_WA} WA Admin: 085871177962</a><a href="https://instagram.com/tokomassemar_cimahi" target="_blank" rel="noopener">${ICON_IG} @tokomassemar_cimahi</a></div>`:`<div class="brand"><div class="brand-tile"><img src="logo.png?v=10" alt="Logo Semar Sakti"></div><div><div class="brand-name">${esc(S.toko.nama)}</div><div class="brand-tag">${esc(S.toko.tagline)}</div></div></div>
 <div class="nav-label">Menu Utama</div>${nav('dashboard','Dashboard')}${nav('produk','Produk')}${nav('pesanan','Pesanan')}${nav('laporan','Laporan')}
 <div class="nav-label">Toko</div>${nav('etalase','Etalase')}${nav('pelanggan','Pelanggan')}${nav('pengaturan','Pengaturan')}
@@ -757,6 +759,13 @@ html,body{overflow-x:clip}
  .side-promo{padding:10px 12px}
  .sidebar .side-foot{padding:11px 13px;line-height:1.45}
 }
+.side-stock{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,248,230,.06);margin:0 2px 5px;font-size:.82rem;color:var(--sidebar-ink);text-decoration:none}
+.side-stock:hover{background:rgba(201,162,39,.18);color:#f3e5bd}
+.side-stock span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-stock b{color:#e6c65c;white-space:nowrap;font-size:.78rem}
+.side-wa{flex:none;margin:auto 2px 0;width:calc(100% - 4px);min-height:44px}
+.side-wa + .side-foot{margin-top:10px}
+@media(max-width:760px){.side-wa{display:none}}
 </style>
 <script>
 (function(){
